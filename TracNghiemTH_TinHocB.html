@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc Nghiệm Tin Học B — 6 Điểm</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+/* ===== SETUP SCREEN ===== */
+#setup-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.setup-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  padding: 36px 32px;
+  max-width: 560px;
+  width: 100%;
+}
+.setup-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1565c0;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.setup-sub {
+  text-align: center;
+  color: #888;
+  font-size: 0.88rem;
+  margin-bottom: 28px;
+}
+.setup-section { margin-bottom: 22px; }
+.setup-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.topic-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 2px solid #e0e0e0;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.15s;
+  color: #333;
+}
+.topic-btn:hover { border-color: #1565c0; background: #e8eaf6; }
+.topic-btn.selected { border-color: #1565c0; background: #e3f2fd; color: #1565c0; font-weight: 600; }
+.topic-btn .cnt { font-size: 0.72rem; color: #888; display: block; margin-top: 1px; }
+.topic-btn.selected .cnt { color: #1565c0; }
+
+.count-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.count-btn {
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 2px solid #e0e0e0;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.15s;
+  color: #333;
+  flex: 1;
+  min-width: 60px;
+  text-align: center;
+}
+.count-btn:hover { border-color: #1565c0; background: #e8eaf6; }
+.count-btn.selected { border-color: #1565c0; background: #1565c0; color: white; }
+
+.shuffle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #ccc;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+input:checked + .toggle-slider { background: #1565c0; }
+input:checked + .toggle-slider:before { transform: translateX(20px); }
+.toggle-label { font-size: 0.88rem; color: #444; }
+
+.btn-start {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 8px;
+  transition: opacity 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-start:hover { opacity: 0.9; }
+.btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+.setup-note { text-align: center; font-size: 0.78rem; color: #aaa; margin-top: 10px; }
+
+/* ===== QUIZ SCREEN ===== */
+#quiz-screen { display: none; }
+
+.header {
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.header-left h1 { font-size: 1.05rem; font-weight: 700; }
+.header-left .subtitle { font-size: 0.75rem; opacity: 0.8; margin-top: 1px; }
+.stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.stat-badge {
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn-back-setup {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.4);
+  color: white;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+.btn-back-setup:hover { background: rgba(255,255,255,0.3); }
+
+.progress-wrap { background: #e3e8f0; height: 6px; position: sticky; top: 0; z-index: 100; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #43a047, #66bb6a); transition: width 0.4s ease; width: 0%; }
+
+.container { max-width: 820px; margin: 0 auto; padding: 20px 16px 90px; }
+
+/* Question card */
+.question-card {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.question-card.correct { border-color: #43a047; }
+.question-card.wrong { border-color: #e53935; }
+
+.q-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.q-meta { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.q-num { background: #1565c0; color: white; border-radius: 7px; padding: 3px 9px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.q-topic-tag { background: #f3f4f6; color: #555; border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.q-right { display: flex; justify-content: space-between; align-items: flex-start; flex: 1; gap: 6px; }
+.q-text { font-size: 0.95rem; line-height: 1.6; color: #1a1a2e; font-weight: 500; flex: 1; }
+.q-status { font-size: 1.2rem; flex-shrink: 0; }
+
+.choices { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1.5px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #fafafa;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.choice:hover:not(.disabled) { border-color: #1565c0; background: #e8eaf6; transform: translateX(2px); }
+.choice.correct-ans { border-color: #43a047 !important; background: #e8f5e9 !important; }
+.choice.wrong-ans { border-color: #e53935 !important; background: #ffebee !important; }
+.choice.disabled { cursor: default; }
+.choice-label {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #e0e0e0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.78rem; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.choice.correct-ans .choice-label { background: #43a047; color: white; }
+.choice.wrong-ans .choice-label { background: #e53935; color: white; }
+
+.result-msg {
+  margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 600; display: none;
+}
+.result-msg.show { display: block; }
+.result-msg.ok { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #43a047; }
+.result-msg.fail { background: #ffebee; color: #c62828; border-left: 4px solid #e53935; }
+
+/* ===== RESULT SCREEN ===== */
+#result-screen { display: none; }
+.result-wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 40px; }
+.result-hero {
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  color: white;
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.result-score-big { font-size: 3.5rem; font-weight: 900; line-height: 1; }
+.result-score-sub { font-size: 1rem; opacity: 0.85; margin-top: 4px; }
+.result-verdict { font-size: 1.1rem; font-weight: 700; margin-top: 16px; }
+.result-meter { width: 100%; background: rgba(255,255,255,0.25); border-radius: 20px; height: 12px; margin: 12px 0 0; overflow: hidden; }
+.result-meter-fill { height: 100%; border-radius: 20px; background: #a5d6a7; transition: width 1s ease; }
+
+.result-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.result-stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.result-stat-card .val { font-size: 2rem; font-weight: 800; }
+.result-stat-card .lbl { font-size: 0.78rem; color: #888; margin-top: 2px; }
+.val.green { color: #43a047; }
+.val.red { color: #e53935; }
+.val.orange { color: #ff9800; }
+
+.wrong-section { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.wrong-section h2 { font-size: 1rem; font-weight: 700; color: #c62828; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+.wrong-item {
+  border: 1.5px solid #ffcdd2;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: #fff8f8;
+}
+.wrong-item:last-child { margin-bottom: 0; }
+.wrong-item-q { font-size: 0.88rem; font-weight: 600; color: #333; margin-bottom: 8px; line-height: 1.5; }
+.wrong-item-q .wi-num { color: #1565c0; margin-right: 6px; }
+.wrong-item-topic { font-size: 0.72rem; color: #888; margin-bottom: 8px; }
+.wrong-answers { display: flex; flex-direction: column; gap: 5px; }
+.wrong-ans-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.83rem; line-height: 1.45; }
+.wrong-ans-row .lbl2 { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
+.lbl2.your { background: #ffebee; color: #e53935; }
+.lbl2.correct { background: #e8f5e9; color: #43a047; }
+.wrong-ans-row .prefix { font-size: 0.72rem; font-weight: 600; flex-shrink: 0; }
+.prefix.your { color: #e53935; }
+.prefix.correct { color: #43a047; }
+
+.result-actions { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+.btn-action {
+  flex: 1; min-width: 120px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn-action:hover { opacity: 0.85; }
+.btn-home { background: #1565c0; color: white; }
+.btn-retry-wrong { background: #e53935; color: white; }
+.btn-retry-all { background: #43a047; color: white; }
+
+/* Nav footer */
+.nav-footer {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid #e0e0e0;
+  padding: 9px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+  z-index: 200;
+}
+.nav-footer .info { font-size: 0.8rem; color: #666; }
+.nav-footer button {
+  padding: 8px 16px; border-radius: 8px; border: none;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.btn-next-q { background: #ff9800; color: white; }
+.btn-finish { background: #1565c0; color: white; }
+.btn-next-q:hover { background: #e65100; }
+.btn-finish:hover { background: #0d47a1; }
+</style>
+</head>
+<body>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen">
+<div class="setup-card">
+  <div class="setup-title">📊 Trắc Nghiệm Tin Học B</div>
+  <div class="setup-sub">172 câu · 16 chủ đề · Biết đúng/sai ngay</div>
+
+  <div class="setup-section">
+    <div class="setup-label">Chọn chủ đề</div>
+    <div class="topic-grid" id="topic-grid"></div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-label">Số câu muốn luyện</div>
+    <div class="count-grid" id="count-grid">
+      <button class="count-btn" onclick="selectCount(10)">10</button>
+      <button class="count-btn" onclick="selectCount(20)">20</button>
+      <button class="count-btn" onclick="selectCount(30)">30</button>
+      <button class="count-btn" onclick="selectCount(50)">50</button>
+      <button class="count-btn selected" onclick="selectCount(0)">Tất cả</button>
+    </div>
+    <div id="count-note" style="font-size:0.78rem;color:#888;margin-top:6px;"></div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-label">Tùy chọn</div>
+    <div class="shuffle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="opt-shuffle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="toggle-label">Trộn ngẫu nhiên thứ tự câu hỏi</span>
+    </div>
+  </div>
+
+  <button class="btn-start" id="btn-start" onclick="startQuiz()">🚀 Bắt đầu luyện tập</button>
+  <div class="setup-note" id="start-note">Đã chọn: <b id="selected-count-info">166 câu</b></div>
+</div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quiz-screen">
+  <div class="header">
+    <div class="header-left">
+      <h1>📊 Trắc Nghiệm Tin Học B</h1>
+      <div class="subtitle" id="quiz-subtitle"></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="stats">
+        <div class="stat-badge">✅ <span id="cnt-correct">0</span></div>
+        <div class="stat-badge">❌ <span id="cnt-wrong">0</span></div>
+        <div class="stat-badge">⏳ <span id="cnt-remain">0</span></div>
+      </div>
+      <button class="btn-back-setup" onclick="goSetup()">← Đổi bài</button>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="container">
+    <div id="quiz-container"></div>
+  </div>
+
+  <div class="nav-footer">
+    <div class="info">Chưa trả lời: <b id="nav-remain">0</b> câu</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-next-q" onclick="jumpNext()">⏭ Câu chưa làm</button>
+      <button class="btn-finish" onclick="goResult()">📈 Xem kết quả</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen">
+  <div class="result-wrap">
+    <div class="result-hero">
+      <div class="result-score-big" id="res-score">0/0</div>
+      <div class="result-score-sub" id="res-pct"></div>
+      <div class="result-meter"><div class="result-meter-fill" id="res-fill" style="width:0%"></div></div>
+      <div class="result-verdict" id="res-verdict"></div>
+    </div>
+
+    <div class="result-stats-row">
+      <div class="result-stat-card">
+        <div class="val green" id="res-correct">0</div>
+        <div class="lbl">Câu đúng</div>
+      </div>
+      <div class="result-stat-card">
+        <div class="val red" id="res-wrong-cnt">0</div>
+        <div class="lbl">Câu sai</div>
+      </div>
+      <div class="result-stat-card">
+        <div class="val orange" id="res-skip">0</div>
+        <div class="lbl">Chưa làm</div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-action btn-home" onclick="goSetup()">🏠 Về trang chủ</button>
+      <button class="btn-action btn-retry-wrong" id="btn-retry-wrong" onclick="retryWrong()">🔁 Làm lại câu sai</button>
+      <button class="btn-action btn-retry-all" onclick="retryAll()">🔄 Làm lại tất cả</button>
+    </div>
+
+    <div class="wrong-section" id="wrong-section" style="display:none;">
+      <h2>❌ Danh sách câu sai / chưa làm</h2>
+      <div id="wrong-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"num": 1, "topic": "🔴  Mã lỗi Excel", "question": "Trong ô D3 có chứa công thức = “B3*C3”, để công thức có nghĩa và không bị báo lỗi thì", "choices": [{"label": "A", "text": "Kiểu dữ liệu trong ô C3 phải là chuỗi"}, {"label": "B", "text": "Kiểu dữ liệu trong ô B3 phải là số, C3 có thể là chuỗi"}, {"label": "C", "text": "Kiểu dữ liệu trong ô B3, C3 đều là số hoặc đều là chuỗi"}, {"label": "D", "text": "Tất cả đều sai "}], "correct": 3}, {"num": 2, "topic": "🔴  Mã lỗi Excel", "question": "Để lọc một tiêu chí trong một cột bất kỳ của danh sách đã cho và trả kết quả trả về đặt tại chỗ", "choices": [{"label": "A", "text": "Chọn cột cần lọc ( Data ( trong nhóm Sort & Filter( Chọn Clear"}, {"label": "B", "text": "Chọn cột cần lọc ( Data ( trong nhóm Connections(Chọn Filter"}, {"label": "C", "text": "Chọn cột cần lọc ( Data ( trong nhóm Sort & Filter( Chọn Sort "}, {"label": "D", "text": "Chọn cột cần lọc ( Data ( trong nhóm Sort & Filter( Chọn Filter"}], "correct": 3}, {"num": 3, "topic": "🔴  Mã lỗi Excel", "question": "lổi #NA trong hàm Match là do", "choices": [{"label": "A", "text": "không tìm thấy giá trị dò tìm"}, {"label": "B", "text": "giá trị là chuổi"}, {"label": "C", "text": "giá trị là số"}, {"label": "D", "text": "giá trị không được sắp xếp"}], "correct": 0}, {"num": 4, "topic": "🔴  Mã lỗi Excel", "question": "Trong excel khi sai tên hàm trong tính toán sẽ có lỗi gì?", "choices": [{"label": "A", "text": "--#N/A"}, {"label": "B", "text": "--#Name"}, {"label": "C", "text": "--#DIV/0"}, {"label": "D", "text": "--#Value"}], "correct": 1}, {"num": 5, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về #DIV/0! là lổi gì?", "choices": [{"label": "A", "text": "chia cho giá trị 0."}, {"label": "B", "text": "lổi vùng dò tìm."}, {"label": "C", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "D", "text": "không tìm thấy giá trị dò. "}], "correct": 0}, {"num": 6, "topic": "🔴  Mã lỗi Excel", "question": "Trong ô D3 có chứa công thức = “B3*C3”, để công thức có nghĩa và không bị báo lỗi thì, chọn câu trả lời đúng nhất", "choices": [{"label": "A", "text": "Là kiểu dữ liệu gì cũng được"}, {"label": "B", "text": "Kiểu dữ liệu trong ô C3 phải là số"}, {"label": "C", "text": "Kiểu dữ liệu trong ô B3, C3 đều là số "}, {"label": "D", "text": "Kiểu dữ liệu trong ô B3 phải là số"}], "correct": 2}, {"num": 7, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel2010, khi sử dụng hàm kết quả trả về #REF!là lổi gì?", "choices": [{"label": "A", "text": "Sai vùng tham chiếu. "}, {"label": "B", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "C", "text": "Chia cho giá trị 0"}, {"label": "D", "text": "Không tìm thấy giá trị dò."}], "correct": 0}, {"num": 8, "topic": "🔴  Mã lỗi Excel", "question": "Trong Excel, khi viết sai tên hàm trong tính toán, chương trình thông báo lỗi gì?", "choices": [{"label": "A", "text": "#DIV/0!"}, {"label": "B", "text": "#NAME!"}, {"label": "C", "text": "#N/A!"}, {"label": "D", "text": "#VALUE!"}], "correct": 1}, {"num": 9, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về ###### là lổi gì?", "choices": [{"label": "A", "text": "Ô chứa dữ liệu không đủ rộng "}, {"label": "B", "text": "lổi vùng dò tìm."}, {"label": "C", "text": "sai cách dò."}, {"label": "D", "text": "không tìm thấy giá trị dò."}], "correct": 0}, {"num": 10, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về #NUM! là lổi gì?", "choices": [{"label": "A", "text": "Lổi dữ liệu kiểu số."}, {"label": "B", "text": "chia cho giá trị 0."}, {"label": "C", "text": "Ô chứa dữ liệu không đủ rộng "}, {"label": "D", "text": "không tìm thấy giá trị dò."}], "correct": 0}, {"num": 11, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm dò tim kết quả trả về #NA là lổi gì", "choices": [{"label": "A", "text": "sai cách dò. "}, {"label": "B", "text": "không tìm thấy giá trị dò."}, {"label": "C", "text": "lổi vùng dò tìm."}, {"label": "D", "text": "sai tên hàm"}], "correct": 1}, {"num": 12, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về #REF! là lổi gì?", "choices": [{"label": "A", "text": "Ô chứa dữ liệu không đủ rộng "}, {"label": "B", "text": "Sai vùng tham chiếu."}, {"label": "C", "text": "Chia cho giá trị 0."}, {"label": "D", "text": "Không tìm thấy giá trị dò."}], "correct": 1}, {"num": 13, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về #NUM!là lổi gì?", "choices": [{"label": "A", "text": "Lổi dữ liệu kiểu số."}, {"label": "B", "text": "không tìm thấy giá trị dò."}, {"label": "C", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "D", "text": "chia cho giá trị 0. "}], "correct": 0}, {"num": 14, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft Excel 2010, khi sử dụng hàm kết quả trả về ###### là lỗi gì?", "choices": [{"label": "A", "text": "không tìm thấy giá trị dò."}, {"label": "B", "text": "sai cách dò."}, {"label": "C", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "D", "text": "lỗi vùng dò tìm."}], "correct": 2}, {"num": 15, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel 2010, khi sử dụng hàm kết quả trả về #REF!là lổi gì?", "choices": [{"label": "A", "text": "Sai vùng tham chiếu."}, {"label": "B", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "C", "text": "Chia cho giá trị 0."}, {"label": "D", "text": "Không tìm thấy giá trị dò."}], "correct": 0}, {"num": 16, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft Excel 2010, khi sử dụng hàm dò tim kết quả trả về #NA là lỗi gì", "choices": [{"label": "A", "text": "không tìm thấy giá trị dò."}, {"label": "B", "text": "sai cách dò."}, {"label": "C", "text": "lỗi vùng dò tìm."}, {"label": "D", "text": "sai tên hàm"}], "correct": 0}, {"num": 17, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel2010, khi sử dụng hàm kết quả trả về ###### là lổi gì?", "choices": [{"label": "A", "text": "Ô chứa dữ liệu không đủ rộng "}, {"label": "B", "text": "lổi vùng dò tìm."}, {"label": "C", "text": "sai cách dò."}, {"label": "D", "text": "không tìm thấy giá trị dò."}], "correct": 0}, {"num": 18, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel2010, khi sử dụng hàm kết quả trả về #DIV/0! là lổi gì?", "choices": [{"label": "A", "text": "không tìm thấy giá trị dò."}, {"label": "B", "text": "Ô chứa dữ liệu không đủ rộng"}, {"label": "C", "text": "lổi vùng dò tìm."}, {"label": "D", "text": "chia cho giá trị 0. "}], "correct": 3}, {"num": 19, "topic": "🔴  Mã lỗi Excel", "question": "Trong Microsoft excel2010, khi sử dụng hàm kết quả trả về #NUM!là lổi gì?", "choices": [{"label": "A", "text": "Lổi dữ liệu kiểu số. "}, {"label": "B", "text": "chia cho giá trị 0."}, {"label": "C", "text": "không tìm thấy giá trị dò."}, {"label": "D", "text": "Ô chứa dữ liệu không đủ rộng"}], "correct": 0}, {"num": 20, "topic": "🔵  Hàm tra cứu", "question": "Trong bảng tính Excel, hàm nào dùng để tìm kiếm:", "choices": [{"label": "A", "text": "Left"}, {"label": "B", "text": "Vlookup"}, {"label": "C", "text": "IF"}, {"label": "D", "text": "Sum"}], "correct": 1}, {"num": 22, "topic": "🔵  Hàm tra cứu", "question": "INDEX dùng để: (chọn tất cả)", "choices": [{"label": "A", "text": "Xác định gía trị của một ô trong bảng tra được xác định bởi hàm match cột và dòng đã cho"}, {"label": "B", "text": "Xác định gía trị của một ô trong bảng tra được xác định bởi chỉ số dòng và cột đã cho"}, {"label": "C", "text": "Xác định gía trị của một ô trong bảng tra được xác định bởi chỉ số cột và dòng đã cho"}, {"label": "D", "text": "Xác định gía trị của một ô trong bảng tra được xác định bởi hàm match dòng và cột đã cho"}], "correct": 1}, {"num": 23, "topic": "🟢  Địa chỉ ô", "question": "Khi cần lựa chọn một lúc nhiều ô không liền nhau trong bảng tính cần:", "choices": [{"label": "A", "text": "Nhấn Shift trên bàn phím kết hợp với thao tác click chuột trái vào các ô cần chọn"}, {"label": "B", "text": "Nhấn Alt trên bàn phím kết hợp với thao tác click chuột trái vào các ô cần chọn."}, {"label": "C", "text": "Nhấn Ctrl trên bàn phím kết hợp với thao tác click chuột trái vào các ô cần chọn"}, {"label": "D", "text": "Tất cả đều sai"}], "correct": 2}, {"num": 24, "topic": "🟢  Địa chỉ ô", "question": "Trên giao diện MS Excel 2010, phím nào sau đây kết hợp với quét chuột được sử dụng để chọn các vùng liên tục trên cùng một bảng tính.", "choices": [{"label": "A", "text": "Phím Alt"}, {"label": "B", "text": "Phím Shift"}, {"label": "C", "text": "Phím Ctrl"}, {"label": "D", "text": "Phím Fn"}], "correct": 1}, {"num": 25, "topic": "🟢  Địa chỉ ô", "question": "Trong bảng tính Excel, các dạng địa chỉ sau đây, địa chỉ nào là địa chỉ tuyệt đối:", "choices": [{"label": "A", "text": "$B$1:$D$10."}, {"label": "B", "text": "B$1"}, {"label": "C", "text": "B$1$$10$D"}, {"label": "D", "text": "$B1:$D10"}], "correct": 0}, {"num": 26, "topic": "🟢  Địa chỉ ô", "question": "Trong Microsoft Excel, dạng địa chỉ sau đây, địa chỉ nào là địa chỉ tuyệt đối?", "choices": [{"label": "A", "text": "$B2:$D8"}, {"label": "B", "text": "B$2$:D$8$"}, {"label": "C", "text": "$B$2:$D$8 "}, {"label": "D", "text": "B$2:D$8"}], "correct": 2}, {"num": 27, "topic": "🟢  Địa chỉ ô", "question": "Địa chỉ B$3 là địa chỉ:", "choices": [{"label": "A", "text": "Tuyệt đối"}, {"label": "B", "text": "Tương đối"}, {"label": "C", "text": "Hỗn hợp "}, {"label": "D", "text": "Biểu diễn sai"}], "correct": 2}, {"num": 28, "topic": "🟠  Hàm IF lồng nhau, SUMIF, SUMIFS, COUNTIFS", "question": "Giá trị tại ô F4 chứa điểm trung bình là 8. Công thức tại ô H4: =IF(F4=10,”Xuất sắc”,IF(F4>8,”Giỏi”,IF(F4>6.5,”Khá”,”Trung bình”))). Kết quả trả", "choices": [{"label": "A", "text": "Xuất sắc"}, {"label": "B", "text": "Khá "}, {"label": "C", "text": "Giỏi"}, {"label": "D", "text": "Trung bình"}], "correct": 1}, {"num": 29, "topic": "🟠  Hàm IF lồng nhau, SUMIF, SUMIFS, COUNTIFS", "question": "Trong Excel, hàm gì được dùng để tính tổng các giá trị trong một vùng nào đó khi các giá trị trong vùng tương ứng thỏa mãn điều kiện cho", "choices": [{"label": "A", "text": "COUNT"}, {"label": "B", "text": "SUMIF"}, {"label": "C", "text": "COUNTIF"}, {"label": "D", "text": "SUM"}], "correct": 1}, {"num": 30, "topic": "🟠  Hàm IF lồng nhau, SUMIF, SUMIFS, COUNTIFS", "question": "Trong Microsoft excel2010, hàm nào dưới đây được dùng để đếm giá trị thỏa nhiều điều kiện.", "choices": [{"label": "A", "text": "SUMS"}, {"label": "B", "text": "SUMIFS"}, {"label": "C", "text": "SUMIF"}, {"label": "D", "text": "COUNTIFS "}], "correct": 3}, {"num": 32, "topic": "🟠  Hàm IF lồng nhau, SUMIF, SUMIFS, COUNTIFS", "question": "Trong Microsoft excel 2010, hàm nào dưới đây được dùng để đếm giá trị thỏa nhiều điều kiện.", "choices": [{"label": "A", "text": "COUNTIFS"}, {"label": "B", "text": "SUMS"}, {"label": "C", "text": "SUMIFS"}, {"label": "D", "text": "SUMIF"}], "correct": 0}, {"num": 34, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Khi sử dụng MS Excel 2010, lựa chọn nào sau đây đúng nhất khi muốn bật/ẩn thanh Ribbon:", "choices": [{"label": "A", "text": "Nhấp đúp vào một thẻ (tab) bất kỳ hoặc bấm Ctrl+Shift+S"}, {"label": "B", "text": "Bấm tổ hợp phím Ctrl+Shift+S"}, {"label": "C", "text": "Nhấp đúp vào một thẻ (tab) bất kỳ"}, {"label": "D", "text": "Nhấp đúp vào một thẻ (tab) bất kỳ hoặc nhấn chuột phải trên thẻ bất kỳ rồi chọn Minimize the Ribbon"}], "correct": 2}, {"num": 35, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong bảng tính Excel, để lưu tập tin đang mở dưới một tên khác, ta chọn:", "choices": [{"label": "A", "text": "File / Save"}, {"label": "B", "text": "Edit / Replace"}, {"label": "C", "text": "File / New"}, {"label": "D", "text": "File / Save As"}], "correct": 0}, {"num": 36, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong bảng tính Excel, để xuống dòng trong ô dữ liệu, ta dùng tổ hợp phím:", "choices": [{"label": "A", "text": "Ctrl + EnTer"}, {"label": "B", "text": "Ctrl + D"}, {"label": "C", "text": "Alt + Enter"}, {"label": "D", "text": "Shift +Enter"}], "correct": 2}, {"num": 37, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong bảng tính Excel, khi nhập giá trị 3+4 vào trong ô A3 của Sheet1 và Enter thì nội dung hiển thị trên ô A3 là:", "choices": [{"label": "A", "text": "Không hiển thị gì cả"}, {"label": "B", "text": "#Name?"}, {"label": "C", "text": "3+4"}, {"label": "D", "text": "7"}], "correct": 2}, {"num": 38, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trên giao diện MS Excel, phím nào sau đây kết hợp với chữ cái đại diện của thẻ làm việc sẽ gọi đúng thẻ mà người dùng muốn.", "choices": [{"label": "A", "text": "Phím Alt"}, {"label": "B", "text": "Phím Ctrl"}, {"label": "C", "text": "Phím Shift"}, {"label": "D", "text": "Phím Fn"}], "correct": 0}, {"num": 40, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, để sao chép nội dung hay công thức trong một khối ô đang chọn, chọn lựa nào sau đây là đúng:", "choices": [{"label": "A", "text": "Bấm tổ hợp phím Ctrl+X"}, {"label": "B", "text": "Bấm tổ hợp phím Ctrl+C "}, {"label": "C", "text": "Bấm tổ hợp phím Ctrl+Y"}, {"label": "D", "text": "Bấm tổ hợp phím Ctrl+Z"}], "correct": 1}, {"num": 41, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, giả sử ô A1 có một công thức, để sao chép (chỉ kết quả) của ô trên vào ô A2 thì ta cần thực hiện:", "choices": [{"label": "A", "text": "Tại ô A1 chọn Copy, chuyển sang ô A2 thực hiện lệnh Paste Special, chọn Validation"}, {"label": "B", "text": "Tại ô A2 chọn Copy, chuyển sang ô A1 thực hiện lệnh Paste Special, chọn Validation"}, {"label": "C", "text": "Tại ô A1 chọn Copy, chuyển sang ô A2 thực hiện lệnh Paste Special, chọn Values"}, {"label": "D", "text": "Tại ô A2 chọn Copy, chuyển sang ô A1 thực hiện lệnh Paste Special, chọn Formulas"}], "correct": 2}, {"num": 42, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "tiêu đề cột vẫn được hiển thị khi di chuyển lên xuống trong bảng tính đó thì dùng chức năng nào sau đây?", "choices": [{"label": "A", "text": "Vào menu View tại nhóm Window ta chọn Hide"}, {"label": "B", "text": "Vào menu View tại nhóm Window ta chọn New Window"}, {"label": "C", "text": "Vào menu View tại nhóm Window ta chọn Arrange All"}, {"label": "D", "text": "Vào menu View tại nhóm Window ta chọn Freeze Panes"}], "correct": 3}, {"num": 43, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "thì dùng tổ hợp phím nào sau đây?", "choices": [{"label": "A", "text": "Ctrl + Alt +V"}, {"label": "B", "text": "Ctrl + O"}, {"label": "C", "text": "Ctrl + P"}, {"label": "D", "text": "Ctrl + Shift + V "}], "correct": 0}, {"num": 44, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft excel 2010, phát biểu nào sau đây là dúng khi nói về thanh Ribbon:", "choices": [{"label": "A", "text": "Người dùng không thể thêm một Tab mới khi không còn chỗ để hiển thị trên thanh Ribbon."}, {"label": "B", "text": "Ngoài các tab được Excel cung cấp sẵn (Home, Insert, …), tùy theo nhu cầu mà người dùng có thể thêm vào một số Tab mới."}, {"label": "C", "text": "Ngoài các tab được cung cấp sẵn bởi Microsoft Excel (Home, Insert, …), ta không thể thêm tab mới nào khác. "}, {"label": "D", "text": "Người dùng chỉ có thể bổ sung những tab có trong danh sách được Microsoft Excel cho phép"}], "correct": 1}, {"num": 45, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft excel 2010, lựa chọn nào sau đây để ẩn/hiện thanh Ribbon:", "choices": [{"label": "A", "text": "Bấm tổ hợp phím Ctrl+H"}, {"label": "B", "text": "Bấm tổ hợp phím Ctrl + F1"}, {"label": "C", "text": "Chọn thẻ Home, chọn Format Painter"}, {"label": "D", "text": "Trong thẻ View, chọn Show Ribbon"}], "correct": 1}, {"num": 46, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Để hủy bỏ thao tác vừa thực hiện ta nhấn tổ hợp phím:", "choices": [{"label": "A", "text": "Ctrl + Z "}, {"label": "B", "text": "Ctrl + C"}, {"label": "C", "text": "Ctrl + X"}, {"label": "D", "text": "Ctrl + V"}], "correct": 0}, {"num": 47, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong bảng tính Excel, tại ô A2 có giá trị số 25; Tại ô B2 gõ vào công thức =SQRT(A2) thì nhận được kết quả:", "choices": [{"label": "A", "text": "#NAME!"}, {"label": "B", "text": "0"}, {"label": "C", "text": "5"}, {"label": "D", "text": "c#VALUE!"}], "correct": 2}, {"num": 48, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, khi muốn dữ liệu trong 1 ô (cell) xuống dòng (sang dòng mới), sử dụng tổ hợp phím nào sau đây là đúng:", "choices": [{"label": "A", "text": "Alt+Enter"}, {"label": "B", "text": "Shift+Enter"}, {"label": "C", "text": "Crl+Enter"}, {"label": "D", "text": "Enter"}], "correct": 0}, {"num": 49, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Excel, giả sử ô A4 chứa kết quả một công thức, để sao chép kết quả (chỉ lấy giá trị) trên vào ô A8, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Tại ô A4 \\ Copy, tại ô A8 \\ Paste"}, {"label": "B", "text": "Tại ô A4 \\ Copy, tại ô A8 \\ Paste Special, chọn Value"}, {"label": "C", "text": "Tại ô A8 \\ Copy, tại ô A4 \\ Paste Special, chọn Formula"}, {"label": "D", "text": "Tại ô A4 \\ Copy, tại ô A8 \\ Paste Special, chọn Formula"}], "correct": 0}, {"num": 50, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, khi bấm Enter để kết thúc việc vào dữ liệu hay công thức cho một ô:", "choices": [{"label": "A", "text": "Con trỏ ô luôn dời sang ô bên phải ô hiện hành trên cùng dòng "}, {"label": "B", "text": "Con trỏ ô luôn dời sang ô phía trên, ô bên dưới, ô bên phải ô hiện hành tùy theo ta thiết lập."}, {"label": "C", "text": "Con trỏ ô luôn dời sang ô phía trên ô hiện hành trên cùng cột"}, {"label": "D", "text": "Con trỏ ô luôn dời sang ô bên trái ô hiện hành trên cùng dòng"}], "correct": 1}, {"num": 51, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, để thực hiện sao chép (chỉ) điều kiện đã được thiết lập trong ô hiện hành, lựa chọn nào sau đây là đúng:", "choices": [{"label": "A", "text": "Thực hiện lệnh Copy (Ctrl+C) tại ô nguồn, chọn ô đích thực hiện lệnh Paste special/chọn Values"}, {"label": "B", "text": "Thực hiện lệnh Copy (Ctrl+C) tại ô nguồn, chọn ô đích thực hiện lệnh Paste (Ctrl+V)"}, {"label": "C", "text": "Thực hiện lệnh Copy (Ctrl+C) tại ô nguồn, chọn ô đích thực hiện lệnh Paste special/chọn Validation"}, {"label": "D", "text": "Thực hiện lệnh Cut (Ctrl+V) tại ô nguồn, chọn ô đích thực hiện lệnh Paste special/chọn Validation"}], "correct": 2}, {"num": 52, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, giả sử ô A1 có chứa giá trị kết quả một công thức, để sao chép kết quả trên vào ô A2 thì ta cần thực hiện:", "choices": [{"label": "A", "text": "Tại ô A1 chọn Copy, chuyển sang ô A2 thực hiện lệnh Paste Special, chọn Formulas"}, {"label": "B", "text": "Tại ô A1 chọn Copy, chuyển sang ô A2 thực hiện lệnh Paste Special, chọn Validation"}, {"label": "C", "text": "Tại ô A2 chọn Copy, chuyển sang ô A1 thực hiện lệnh Paste Special, chọn Validation"}, {"label": "D", "text": "Tại ô A2 chọn Copy, chuyển sang ô A1 thực hiện lệnh Paste Special, chọn Formulas"}], "correct": 0}, {"num": 53, "topic": "⌨️  Phím tắt & Thao tác cơ bản Excel", "question": "Trong Microsoft Excel 2010, tại hộp thoại Paste Special để chỉ sao chép giá trị thì chọn:", "choices": [{"label": "A", "text": "Formats"}, {"label": "B", "text": "Formulas"}, {"label": "C", "text": "Values"}, {"label": "D", "text": "Comments"}], "correct": 2}, {"num": 54, "topic": "🟡  Tổng hợp dữ liệu", "question": "Thực hiện việc tổng hợp dữ liệu từ nhiều nguồn dữ liệu khác nhau (nằm trên nhiều Sheet hoặc nhiều WorkBook khác nhau, ta chọn:", "choices": [{"label": "A", "text": "Lệnh Subtotal"}, {"label": "B", "text": "Lệnh PivotTable"}, {"label": "C", "text": "Lệnh PivotChart"}, {"label": "D", "text": "Lệnh Consolidate."}], "correct": 3}, {"num": 55, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trong Microsoft excel 2010, khi thực hiện lệnh Advanced Filter, phát biểu nào sau đây đúng nhất với vùng tiêu chuẩn,:", "choices": [{"label": "A", "text": "Luôn có một dòng trống giữa dòng đầu tiên đặt điều kiện với dòng tiêu đề của vùng tiêu chuẩn."}, {"label": "B", "text": "Luôn phải đặt điều kiện từ dòng đầu tiên tiếp theo sau dòng tiêu đề của vùng điều kiện."}, {"label": "C", "text": "Vùng tiêu chuẩn không cần thiết phải có tiêu đề. "}, {"label": "D", "text": "Tiêu đề cột của vùng tiêu chuẩn bắt buộc phải nằm trong tiêu đề cột của cơ sở dữ liệu nguồn."}], "correct": 1}, {"num": 56, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trong Excel, để thực hiện cách lọc một danh sách (lọc nâng cao), bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Click chọn biểu tượng (Reapply) trên nhóm Sort & Filter của Tab Data"}, {"label": "B", "text": "Click chọn biểu tượng (Advanced) trên nhóm Sort & Filter của Tab Data"}, {"label": "C", "text": "Click chọn biểu tượng (Clear) trên nhóm Sort & Filter của Tab Data"}, {"label": "D", "text": "Click chọn biểu tượng (Filter) trên nhóm Sort & Filter của Tab Data"}], "correct": 1}, {"num": 57, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trước khi tạo bảng Pivot Table, ta phải kiểm tra lại xem bảng tính đã :", "choices": [{"label": "A", "text": "d. Không cần gì thêm"}, {"label": "B", "text": "a. Đã sort theo thứ tự chưa."}, {"label": "C", "text": "b. Đã có vù ng tổng hợp chưa"}, {"label": "D", "text": "c. Đã là tiêu chuẩn của cơ sở dữ liệu chưa "}], "correct": 3}, {"num": 58, "topic": "🟡  Tổng hợp dữ liệu", "question": "Lệnh Consolidate có tác dụng gì?", "choices": [{"label": "A", "text": "Gom nhóm dữ liệu"}, {"label": "B", "text": "Đếm dữ liệu theo từng sản phẩm"}, {"label": "C", "text": "Tổng hợp dữ liệu do từng nguồn khác nhau"}, {"label": "D", "text": "Tính tong dữ liệu"}], "correct": 2}, {"num": 59, "topic": "🟡  Tổng hợp dữ liệu", "question": "Lệnh Subtotal nằm ở đâu?", "choices": [{"label": "A", "text": "Insert/Outlite/Subtotal"}, {"label": "B", "text": "Data validation/Subtotal"}, {"label": "C", "text": "Data/Outline/Subtotal"}, {"label": "D", "text": "Home/Data/Subtotal"}], "correct": 2}, {"num": 60, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trong Microsoft Excel 2010, lệnh nào sau đây có cho phép tạo bảng tổng hợp dữ liệu từ nhiều bảng dữ liệu nguồn (trên nhiều sheet) khác", "choices": [{"label": "A", "text": "Table"}, {"label": "B", "text": "ConSolidate"}, {"label": "C", "text": "PivotTable"}, {"label": "D", "text": "Solver"}], "correct": 1}, {"num": 61, "topic": "🟡  Tổng hợp dữ liệu", "question": "vùng tiêu chuẩn (với cột 1, cột 2,cột 3 là tên các cột trong CSDL), phát biểu nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Trên dòng thứ nhất đặt X vào cột 1, trên dòng tiếp theo đặt Y vào cột 2, trên dòng tiếp theo đặt Z vào cột 3 "}, {"label": "B", "text": "Trên dòng thứ nhất đặt X vào cột 1 và Y vào cột 2, và đặt Z trên dòng tiếp theo"}, {"label": "C", "text": "Trên dòng thứ nhất đặt X vào cột 1 và Y vào cột 2, trên dòng tiếp theo đặt X vào cột 1 và Z vào cột 3"}, {"label": "D", "text": "Trên cùng một dòng đặt X vào cột 1, Y vào cột 2 và Z vào cột 3"}], "correct": 2}, {"num": 62, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trong pivot table để gom dữ liệu lại theo từng tháng, quý, tuần ta cần làm gì?", "choices": [{"label": "A", "text": "Group trường ngày "}, {"label": "B", "text": "Group trường số lượng"}, {"label": "C", "text": "Group trường đơn giá"}, {"label": "D", "text": "Group trường tên"}], "correct": 0}, {"num": 63, "topic": "🟡  Tổng hợp dữ liệu", "question": "Lệnh Subtotal để làm gì:", "choices": [{"label": "A", "text": "tất cả các ý trên"}, {"label": "B", "text": "Tính tổng của dữ liệu"}, {"label": "C", "text": "Vẻ biểu đồ thể hiện dữ liệu"}, {"label": "D", "text": "Tổng hợp dữ liệu theo từng nhóm có trong một danh sách"}], "correct": 3}, {"num": 64, "topic": "🟡  Tổng hợp dữ liệu", "question": "Trong pivot table để phân trang dữ liệu theo tháng ta làm thế nào?", "choices": [{"label": "A", "text": "chọn group để phân nhóm"}, {"label": "B", "text": "Tất cả các ý trên đều sai"}, {"label": "C", "text": "chọn group để phân theo tháng"}, {"label": "D", "text": "kéo phần ngày xuống cột hoặc dòng sau đó phân nhóm và đưa lên trên lại "}], "correct": 3}, {"num": 65, "topic": "🎨  Định dạng & Biểu đồ", "question": "Muốn tô màu vàng cho vùng dữ liệu A1:A10, ta dùng:", "choices": [{"label": "A", "text": "Format as Cells"}, {"label": "B", "text": "Format as Table"}, {"label": "C", "text": "Conditional Formatting"}, {"label": "D", "text": "Styles"}], "correct": 0}, {"num": 66, "topic": "🎨  Định dạng & Biểu đồ", "question": "Tô màu vàng cho những Ô có số lượng nằm trong khoảng từ 5 đến 10 cho vùng dữ liệu A2:H10, ta chọn:", "choices": [{"label": "A", "text": "Conditional Formatting"}, {"label": "B", "text": "Styles"}, {"label": "C", "text": "Format as Cells"}, {"label": "D", "text": "Format as Table"}], "correct": 0}, {"num": 67, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong chức năng Conditional formatting để thay đổi chuyển màu từ đỏ sang xanh ta chọn tuỳ chọn nào?", "choices": [{"label": "A", "text": "Color Background"}, {"label": "B", "text": "Color Scale"}, {"label": "C", "text": "Color Field"}, {"label": "D", "text": "Color Change"}], "correct": 1}, {"num": 68, "topic": "🎨  Định dạng & Biểu đồ", "question": "Tô màu vàng cho những Ô có số lượng nằm trong khoảng từ 5 đến 10 cho vùng dữ A2:H10, ta chọn:", "choices": [{"label": "A", "text": "Styles"}, {"label": "B", "text": "Format as Cells"}, {"label": "C", "text": "Conditional Formatting"}, {"label": "D", "text": "Format as Table"}], "correct": 2}, {"num": 69, "topic": "🎨  Định dạng & Biểu đồ", "question": "Tab Layout trong Chart Tools của Excel chứa các thông tin nào?", "choices": [{"label": "A", "text": "Cả 3 lựa chọn trên đều đúng"}, {"label": "B", "text": "Chú thích"}, {"label": "C", "text": "Tiêu đề chính cho biểu đồ"}, {"label": "D", "text": "Tiêu đề trục hoành, tiêu đề trục tung"}], "correct": 0}, {"num": 70, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong giao diện của Microsoft Excel 2010, khi chọn lệnh “Zoom to selection” trong thẻ View", "choices": [{"label": "A", "text": "Phóng to hay thu nhỏ Worksheet sao cho khối ô hiện tại đang được chọn tự động hiển thị vừa trên toàn bộ cửa sổ."}, {"label": "B", "text": "Sẽ phóng to hay thu nhỏ vùng bảng tính đang chọn trong khi giữa nguyên phần còn lại của bảng tính."}, {"label": "C", "text": "Phóng to Worksheet sao cho nhìn rõ nội dung vùng đang chọn."}, {"label": "D", "text": "Sẽ phóng to hay thu nhỏ nội dung worksheet hiện tại theo một tỷ lệ mà chúng ta mong muốn."}], "correct": 0}, {"num": 71, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft Excel 2010, muốn chuyển đổi dữ liệu cột thành hàng hay hàng thành cột thì trong hộp thoại Paste Special chọn:", "choices": [{"label": "A", "text": "Values"}, {"label": "B", "text": "Transpose "}, {"label": "C", "text": "Formulas"}, {"label": "D", "text": "Skip blanks"}], "correct": 1}, {"num": 72, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft excel2010, để xóa các định dạng có điều kiện ta chọn vùng cần xóa sau đó thực hiện các bước.", "choices": [{"label": "A", "text": "Insert \\ Conditional formatting \\ chọn định dạng cần xóa và Delete Rule."}, {"label": "B", "text": "Insert \\ Conditional formatting\\ manager Rules\\ chọn định dạng cần xóa và Delete Rule."}, {"label": "C", "text": "Home \\ manager Rules\\ chọn định dạng cần xóa và Delete Rule."}, {"label": "D", "text": "Home \\ Conditional formatting\\ manager Rules\\ chọn định dạng cần xóa và Delete Rule. "}], "correct": 3}, {"num": 73, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft excel2010, để tìm 3 giá trị lớn nhất trên vùng ta thực hiện chọn vùng dữ liệu sau đó.", "choices": [{"label": "A", "text": "Home \\ Conditional formatting\\ top/bottom rules \\Bottom 10 Items.. và nhập giá trị 3."}, {"label": "B", "text": "Home \\ Conditional formatting\\ top/bottom rules \\ Bottom 10% Items.. và nhập giá trị 3."}, {"label": "C", "text": "Home \\ Conditional formatting\\ top/bottom rules \\top 10 Items.. và nhập giá trị 3. "}, {"label": "D", "text": "Home \\ Conditional formatting\\ top/bottom rules \\top 10% Items.. và nhập giá trị 3."}], "correct": 2}, {"num": 74, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Excel, để thực hiện việc thêm trục thứ 2 vào biểu đồ, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Click chọn biểu tượng (Change Chart Type) trên nhóm Type của Tab Design"}, {"label": "B", "text": "Cả 3 lựa chọn trên đều sai"}, {"label": "C", "text": "Right Click \\ Format Data Series \\ Primary Axis"}, {"label": "D", "text": "Right Click \\ Format Data Series \\ Secondary Axis"}], "correct": 3}, {"num": 76, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft excel 2010, để xóa các định dạng có điều kiện ta chọn vùng cần xóa sau đó thực hiện các bước.", "choices": [{"label": "A", "text": "Insert \\ Conditional formatting \\ chọn định dạng cần xóa và Delete Rule."}, {"label": "B", "text": "Home \\ manager Rules\\ chọn định dạng cần xóa và Delete Rule."}, {"label": "C", "text": "Home \\ Conditional formatting\\ manager Rules\\ chọn định dạng cần xóa và Delete Rule. "}, {"label": "D", "text": "Insert \\ Conditional formatting\\ manager Rules\\ chọn định dạng cần xóa và Delete Rule."}], "correct": 2}, {"num": 77, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft excel 2010, để áp dụng định dạng table style light cho một vùng ta chon vùng cần định dạng thực hiện các bước.", "choices": [{"label": "A", "text": "Insert \\ chọn table style light 1."}, {"label": "B", "text": "Page layout\\ format as table chọn table style light 1."}, {"label": "C", "text": "Insert \\ format as table chọn table style light 1."}, {"label": "D", "text": "Home \\ format as table chọn table style light 1."}], "correct": 3}, {"num": 78, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft excel 2010, để áp dụng định dạng kiểu dữ liệu cell style Good cho một vùng ta chon vùng cần định dạng thực hiện các bước.", "choices": [{"label": "A", "text": "Insert \\ format as table chọn table style."}, {"label": "B", "text": "Page layout\\ format as table chọn style Good"}, {"label": "C", "text": "Insert \\ chọn cell style Good."}, {"label": "D", "text": "Home \\Cell style\\ chịn kiểu style Good"}], "correct": 3}, {"num": 79, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft Excel 2010, tại hộp thoại Paste Special, mục Comments dùng để:", "choices": [{"label": "A", "text": "Chỉ sao chép định dạng"}, {"label": "B", "text": "Sao chép mọi thiết lập hiện có trong ô"}, {"label": "C", "text": "Chỉ sao chép giá trị của ô "}, {"label": "D", "text": "Chỉ sao chép ghi chú"}], "correct": 3}, {"num": 80, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft Excel 2010, tại hộp thoại Paste Special mục Comments dùng để:", "choices": [{"label": "A", "text": "Sao chép chiều rộng của ô"}, {"label": "B", "text": "Sao chép định dạng"}, {"label": "C", "text": "Sao chép ghi chú"}, {"label": "D", "text": "Sao chép giá trị trong ô"}], "correct": 2}, {"num": 81, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft Excel 2010, muốn chuyển đổi dữ liệu cột thành hàng hay hàng thành cột thì trong hộp thoại Paste Special chọn", "choices": [{"label": "A", "text": "Skip blanks"}, {"label": "B", "text": "Formulas"}, {"label": "C", "text": "Values"}, {"label": "D", "text": "Transpose"}], "correct": 3}, {"num": 82, "topic": "🎨  Định dạng & Biểu đồ", "question": "Trong Microsoft Excel 2010, tại hộp thoại Paste Special mục Formulas and number formats dùng để:", "choices": [{"label": "A", "text": "Sao chép định dạng"}, {"label": "B", "text": "Sao chép công thức và định dạng số trong ô"}, {"label": "C", "text": "Sao chép công thức"}, {"label": "D", "text": "Sao chép công thức và định dạng font trong ô"}], "correct": 1}, {"num": 83, "topic": "🎨  Định dạng & Biểu đồ", "question": "trong Microsoft excel2010, để định dạng có điều kiện các giá trị trên 5 ta chọn vùng cần định dạng sau đó chọn.", "choices": [{"label": "A", "text": "Home \\ Conditional formatting \\ Equal than… và nhập giá trị 5."}, {"label": "B", "text": "Home \\ Conditional formatting \\ between than… và nhập giá trị 5."}, {"label": "C", "text": "Home \\ Conditional formatting \\ less than… và nhập giá trị 5."}, {"label": "D", "text": "Home \\ Conditional formatting \\ greater than… và nhập giá trị 5. "}], "correct": 3}, {"num": 84, "topic": "💻  VBA cơ bản", "question": "Những từ khoá nào sau đây không dùng trong VBA.", "choices": [{"label": "A", "text": "Dim"}, {"label": "B", "text": "As"}, {"label": "C", "text": "End"}, {"label": "D", "text": "Abc"}], "correct": 3}, {"num": 85, "topic": "💻  VBA cơ bản", "question": "Trong Microsoft Excel 2010, một hàm được tạo ra bởi VBA:", "choices": [{"label": "A", "text": "Để dùng được hàm này ta phải tắt (Disabled) chế độ chặn Macro trong Macro setting"}, {"label": "B", "text": "Để dùng được hàm này ta phải bỏ mật khẩu bảo vệ bảng tính"}, {"label": "C", "text": "Luôn có hiệu lực và luôn có thể dùng được trong Workbook đi kèm như một hàm có sẳn"}, {"label": "D", "text": "Để dùng được hàm này ta phải tắt (Disabled) chế độ protected view trong Trusted center"}], "correct": 0}, {"num": 86, "topic": "💻  VBA cơ bản", "question": "Trong ngôn ngữ lập trình VBA kiểu dữ liệu Double chứa bao nhiêu bytes ?", "choices": [{"label": "A", "text": "6 bytes"}, {"label": "B", "text": "8 bytes "}, {"label": "C", "text": "16 bytes"}, {"label": "D", "text": "5 bytes"}], "correct": 1}, {"num": 87, "topic": "💻  VBA cơ bản", "question": "Trong ngôn ngữ lập trình VBA thì kiểu dữ liệu byte có ý nghĩa gì:", "choices": [{"label": "A", "text": "Lưu số thực trên 200"}, {"label": "B", "text": "Lưu Chuỗi kí tự"}, {"label": "C", "text": "Lưu số nguyên dưới 255 "}, {"label": "D", "text": "Lưu số nguyên dưới 100"}], "correct": 2}, {"num": 88, "topic": "💻  VBA cơ bản", "question": "Trong VBA kiểu dữ liệu Range có ý nghĩa gì:", "choices": [{"label": "A", "text": "tất cả đều sai"}, {"label": "B", "text": "biểu diễn giá trị trong ô"}, {"label": "C", "text": "biểu diễn 1 dãy các ô trong excel "}, {"label": "D", "text": "biểu diễn trung bình cộng của các ô"}], "correct": 2}, {"num": 89, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft excel 2010, để hiệu chỉnh (Edit) một công thức mảng, phát biểu nào sau đây đúng:", "choices": [{"label": "A", "text": "Thực hiện hiệu chỉnh nội dung công thức, sau đó bấm phím Enter"}, {"label": "B", "text": "Chọn toàn bộ khối ô chứa công thức mảng cần hiệu chỉnh, hiệu chỉnh công thức sau đó bấm phím Ctrl+Enter"}, {"label": "C", "text": "Chọn ô chứa công thức mảng cần hiệu chỉnh, thực hiện thay đổi nội dung công thức sau đó bấm phím Ctrl+Enter"}, {"label": "D", "text": "Chọn ô chứa công thức mảng cần hiệu chỉnh, thực hiện thay đổi nội dung công thức sau đó bấm phím Shift+Enter"}], "correct": 1}, {"num": 90, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Với Microsoft Excel 2010, việc bảo mật dữ liệu được thực hiện:", "choices": [{"label": "A", "text": "Chỉ 2 mức Workbook và worksheet"}, {"label": "B", "text": "Từ mức workbook, đến worksheet và đến từng cells trong bảng tính"}, {"label": "C", "text": "Chỉ đến mức workbook"}, {"label": "D", "text": "Từ mức file , đến workbook, đến worksheet hoặc có thể đến từng cells trong bảng tính "}], "correct": 3}, {"num": 91, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft 2010, để đặt mật khẩu cho một file bảng tính trong Excel 2010, thực hiện nào sau đây là đúng:", "choices": [{"label": "A", "text": "Home ( Font ( Protection"}, {"label": "B", "text": "File ( Info ( Protected Workbook"}, {"label": "C", "text": "Review ( trong nhóm Changes chọn Protect Workbook"}, {"label": "D", "text": "Review ( trong nhóm Changes chọn Protect Worksheet"}], "correct": 1}, {"num": 92, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft excel 2010, để xóa nội dung chỉ của một ô nằm trong một dãy ô chứa một công thức mảng, lựa chọn nào sau đây là đúng:", "choices": [{"label": "A", "text": "Chọn toàn bộ dãy ô chứa công thức mảng có chứa ô cần xóa, bấm phím Delete"}, {"label": "B", "text": "Click chuột vào ô đó để chọn, sau đó bấm Ctrl+ Delete "}, {"label": "C", "text": "Click chuột vào ô đó để chọn, sau đó bấm phím Delete"}, {"label": "D", "text": "Không thể thực hiện được"}], "correct": 3}, {"num": 93, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để ngăn chặn người dùng mở file bảng tính nếu không biết mật khẩu:", "choices": [{"label": "A", "text": "Đặt mật khẩu bảo vệ cho worksheet"}, {"label": "B", "text": "Đặt mật khẩu bảo vệ file bảng tính"}, {"label": "C", "text": "Đặt mật khẩu bảo vệ cho khối ô cần bảo vệ"}, {"label": "D", "text": "Ẩn nội dung của bảng tính"}], "correct": 1}, {"num": 94, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, chức năng Track Changes có tác dụng gì?", "choices": [{"label": "A", "text": "định dạng ô dữ liệu"}, {"label": "B", "text": "để tạo ghi chú trên ô"}, {"label": "C", "text": "Trong Microsoft Excel 2010, đánh dấu sự thay đổi trên trang tính"}, {"label": "D", "text": "Xóa các ghi chú"}], "correct": 2}, {"num": 95, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft excel 2010, để hiệu chỉnh công thức mảng của một khối ô, phát biểu nào đây đúng:", "choices": [{"label": "A", "text": "Click chuột vào ô đó để chọn, sau đó bấm phím Delete"}, {"label": "B", "text": "Chọn toàn bộ dãy ô chứa công thức mảng có chứa ô cần xóa, bấm phím Delete "}, {"label": "C", "text": "Không thể thực hiện được"}, {"label": "D", "text": "Click chuột vào ô đó để chọn, sau đó bấm Ctrl+ Delete"}], "correct": 2}, {"num": 96, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, công thức mảng có dạng: {=SUM((điều kiện 1)*((điều kiện 2)*(điều kiện 3)}", "choices": [{"label": "A", "text": "Tính tổng giá trị thỏa đồng thời các điều kiện (điều kiện 1 và điều kiện 2 và điều kiện 3)"}, {"label": "B", "text": "Đếm số giá trị thỏa điều kiện: điều kiện 1 hay điều kiện 2 hay điều kiện 3"}, {"label": "C", "text": "Đếm số giá trị thỏa đồng thời các điều kiện (điều kiện 1và điều kiện 2 và điều kiện 3) "}, {"label": "D", "text": "Tính tổng giá trị thỏa điều kiện: điều kiện 1 hay điều kiện 2 hay điều kiện 3"}], "correct": 2}, {"num": 97, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft excel 2010, để ngăn chặn người dùng mở file bảng tính nếu không biết mật khẩu:", "choices": [{"label": "A", "text": "Đặt mật khẩu bảo vệ file bảng tính"}, {"label": "B", "text": "Ẩn nội dung của bảng tính"}, {"label": "C", "text": "Đặt mật khẩu bảo vệ cho cell trong bảng tính"}, {"label": "D", "text": "Đặt mật khẩu bảo vệ cho worksheet"}], "correct": 0}, {"num": 98, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để hoàn tất việc nhập vào công thức mảng:", "choices": [{"label": "A", "text": "Bấm tổ hợp phím Shift+Enter"}, {"label": "B", "text": "Bấm tổ hợp phím Ctrl+Shift+Enter"}, {"label": "C", "text": "Bấm phím Enter"}, {"label": "D", "text": "Bấm tổ hợp phím Ctrl+Enter"}], "correct": 1}, {"num": 99, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để xem các thay đổi trang tính khi đã bật chức năng Track Changes ta thực hiện các bước.", "choices": [{"label": "A", "text": "Review \\ Track Changes \\ accept reject changes"}, {"label": "B", "text": "View \\ view commet"}, {"label": "C", "text": "Review \\ view Changes"}, {"label": "D", "text": "Insent \\ view commet"}], "correct": 0}, {"num": 100, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel, việc bảo mật dữ liệu được thực hiện:", "choices": [{"label": "A", "text": "Từ mức workbook, đến worksheet và đến từng cells trong bảng tính"}, {"label": "B", "text": "Chỉ 2 mức Workbook và worksheet"}, {"label": "C", "text": "Từ mức file , đến workbook, đến worksheet hoặc có thể đến từng cells trong bảng tính"}, {"label": "D", "text": "Chỉ đến mức workbook"}], "correct": 2}, {"num": 101, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "[x] Locked. Phát biểu nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Khối ô được chọn sẽ được bảo vệ (khóa) không cho phép người dùng thay đổi nội dung"}, {"label": "B", "text": "Khối ô được chọn sẽ được bảo vệ (khóa) không cho phép người dùng thay đổi nội dung sau khi worksheet được bảo vệ (protected"}, {"label": "C", "text": "sheet)"}, {"label": "D", "text": "Khối ô được chọn sẽ được bảo vệ (khóa) không cho phép người dùng thay đổi định dạng"}], "correct": 0}, {"num": 102, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trường nào trong Data validation cho phép dữ liệu là số thập phân?", "choices": [{"label": "A", "text": "Whole number"}, {"label": "B", "text": "Double"}, {"label": "C", "text": "Text Size"}, {"label": "D", "text": "Decima "}], "correct": 3}, {"num": 103, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong một trang bảng tính Excel, để ẩn công thức trong một khối ô trong khi vẫn cho hiển thị kết quả của công thức. Thực hiện nào sau đây", "choices": [{"label": "A", "text": "Chọn khối ô cần ẩn không thức trong ô, thực hiện lệnh Review ( Protect workbook"}, {"label": "B", "text": "Chọn khối ô cần bảo vệ, thực hiện lệnh: Review ( Protect worksheet"}, {"label": "C", "text": "Chọn khối ô cần bảo vệ, thực hiện lệnh: Home ( Font ( Trong thẻ Protection chọn Hide, sau đó thực hiện lệnh Review ( Protect worksheet"}, {"label": "D", "text": ""}], "correct": 2}, {"num": 104, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Để xóa đồng thời nội dung, định dạng, ghi chú, liên kết trong bảng tính, sau khi chọn toàn bộ bảng tính, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Vào Home\\Clear \\ Clear Hyperlink"}, {"label": "B", "text": "Vào Home\\Clear \\ Clear All "}, {"label": "C", "text": "Vào Home\\Clear \\ Clear Contents"}, {"label": "D", "text": "Vào Home\\Clear \\ Clear Formats"}], "correct": 1}, {"num": 105, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Excel, để bảo vệ trang tính bằng mật khẩu, bạn sử dụng lựa chọn nào sau đây?", "choices": [{"label": "A", "text": "File\\Protect \\ Protect Sheet"}, {"label": "B", "text": "Cả 3 lựa chọn trên đều sai"}, {"label": "C", "text": "Review\\Changes \\ Protect Sheet"}, {"label": "D", "text": "Review\\Protect \\ Protect Sheet"}], "correct": 2}, {"num": 106, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để tạo một ghi chú (comment) của một ô ta chon ô đó thực hiện.", "choices": [{"label": "A", "text": "Review \\ New commet"}, {"label": "B", "text": "Insent \\ New commet "}, {"label": "C", "text": "View \\ New commet"}, {"label": "D", "text": "Home \\ New commet"}], "correct": 0}, {"num": 107, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để chấp nhận các thay đổi trang tính khi đã bật chức năng Track Changes ta thực hiện các bước.", "choices": [{"label": "A", "text": "View \\ view commet\\ accept reject changes \\ accept all"}, {"label": "B", "text": "Review \\ Track Changes \\ accept reject changes \\ acceptall"}, {"label": "C", "text": "Insent \\ view commet\\ accept reject changes \\ accept all"}, {"label": "D", "text": "Review \\ view Changes\\ accept reject changes \\ accept all"}], "correct": 1}, {"num": 108, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft excel 2010, để sử dụng công thức mảng khi hoàn tất công thức ta dùng phím gì?", "choices": [{"label": "A", "text": "Shift+Enter"}, {"label": "B", "text": "Ctrl+Shift+Enter"}, {"label": "C", "text": "Alt+Shift+Enter"}, {"label": "D", "text": "Ctrl +Enter"}], "correct": 0}, {"num": 109, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong Microsoft Excel 2010, để bật chức năng Track Changes ta thực hiện các bước.", "choices": [{"label": "A", "text": "Home \\ Track Changes \\ Highlight Changes và check vào Highlight Changes while editing"}, {"label": "B", "text": "Insent \\ Track Changes \\ Highlight Changes và check vào Highlight Changes while editing"}, {"label": "C", "text": "Review \\ Track Changes \\ Highlight Changes và check vào Highlight Changes while editing"}, {"label": "D", "text": "View \\ Track Changes \\ Highlight Changes và check vào Highlight Changes while editing"}], "correct": 2}, {"num": 110, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trong một trang bảng tính Excel, để ẩn công thức trong một ô hay khối ô, trả lời nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Không thể ẩn công thức hiện có ô (khối ô)"}, {"label": "B", "text": "Chọn ô (khối ô) cần ẩn không thức, đặt chế độ bảo vệ worksheet (Protect sheet)"}, {"label": "C", "text": "Chọn ô (khối ô) cần ẩn công thức, mở hộp thoại Format cells/ Trong thẻ Protection đánh dấu chọn mục [x] Hide"}, {"label": "D", "text": "Chọn ô (khối ô) cần ẩn công thức, mở hộp thoại Format cells/ Trong thẻ Protection đánh dấu chọn mục [x] Hide. Sau đó đặt bảo vệ"}], "correct": 2}, {"num": 111, "topic": "🔐  Bảo vệ file, Sheet & Công thức mảng", "question": "Trường điều kiện nào trong data validation cho phép ràng buộc độ dài chuỗi nhập vào:", "choices": [{"label": "A", "text": "Decima"}, {"label": "B", "text": "text size"}, {"label": "C", "text": "Top value"}, {"label": "D", "text": "text length "}], "correct": 3}, {"num": 112, "topic": "📅  Hàm chuỗi & Ngày tháng", "question": "Hàm nào để tạo ngày đầy đủ trong excel?", "choices": [{"label": "A", "text": "Year"}, {"label": "B", "text": "Day"}, {"label": "C", "text": "Month"}, {"label": "D", "text": "Date "}], "correct": 3}, {"num": 113, "topic": "📅  Hàm chuỗi & Ngày tháng", "question": "Hàm Concatenate trong excel có ý nghĩa gì?", "choices": [{"label": "A", "text": "Trả về độ dài chuỗi đã cho"}, {"label": "B", "text": "Nối chuỗi "}, {"label": "C", "text": "Xử lí chuỗi đã cho"}, {"label": "D", "text": "Trích ra chuỗi từ giữa"}], "correct": 1}, {"num": 114, "topic": "📅  Hàm chuỗi & Ngày tháng", "question": "Hàm weekday trả về gì?", "choices": [{"label": "A", "text": "Ngày trong tuần"}, {"label": "B", "text": "Thứ trong tuần"}, {"label": "C", "text": "Tháng chẵn trong năm"}, {"label": "D", "text": "Ngày lẻ trong tuần"}], "correct": 1}, {"num": 115, "topic": "📅  Hàm chuỗi & Ngày tháng", "question": "Hàm nào trả về độ dài chuỗi kí tự của một ô?", "choices": [{"label": "A", "text": "Length"}, {"label": "B", "text": "Len"}, {"label": "C", "text": "Now"}, {"label": "D", "text": "Text-lengh"}], "correct": 0}, {"num": 116, "topic": "📅  Hàm chuỗi & Ngày tháng", "question": "Hàm nào giúp đỗi chữ hoa thành chữ thường trong excel?", "choices": [{"label": "A", "text": "Proper"}, {"label": "B", "text": "Upper"}, {"label": "C", "text": "Lower"}, {"label": "D", "text": "Hamer"}], "correct": 2}, {"num": 117, "topic": "💰  Hàm tài chính", "question": "Trong Microsoft excel 2010, hàm nào sau đây dùng để tính tiền lãi mỗi kỳ cho một khoản đầu tư:", "choices": [{"label": "A", "text": "IPMT(…)"}, {"label": "B", "text": "PPMT(…)"}, {"label": "C", "text": "INTERESTPAYMENT(…)"}, {"label": "D", "text": "NPER(…)"}], "correct": 0}, {"num": 118, "topic": "💰  Hàm tài chính", "question": "Xác định mức khấu hao đều cho các năm :", "choices": [{"label": "A", "text": "a. DDB"}, {"label": "B", "text": "c. SLN "}, {"label": "C", "text": "b. DB"}, {"label": "D", "text": "d. FV"}], "correct": 1}, {"num": 119, "topic": "💰  Hàm tài chính", "question": "đồng. Lãi suất 0,65%/tháng. Hỏi giá chiếc xe giá bao nhiêu?", "choices": [{"label": "A", "text": "PPMT"}, {"label": "B", "text": "PV "}, {"label": "C", "text": "PMT"}, {"label": "D", "text": "FV"}], "correct": 1}, {"num": 120, "topic": "💰  Hàm tài chính", "question": "Hàm SLN trong nhóm hàm tài chính có công dụng gì?", "choices": [{"label": "A", "text": "tính tiền trả đều hằng tháng"}, {"label": "B", "text": "tất cả đều sai"}, {"label": "C", "text": "tính tiền trả lãi mỗi kì cho ngân hang"}, {"label": "D", "text": "tính tiền khấu hao đều"}], "correct": 3}, {"num": 121, "topic": "💰  Hàm tài chính", "question": "Tính giá trị hiện tại (Present Value) ứng với số tiền ở tương lai với lãi suất và tiền đầu tư thêm vào mỗi kỳ không đổi.", "choices": [{"label": "A", "text": "FV"}, {"label": "B", "text": "PV"}, {"label": "C", "text": "PMT"}, {"label": "D", "text": "PPMT"}], "correct": 1}, {"num": 122, "topic": "💰  Hàm tài chính", "question": "Tính giá trị tương lai (Future Value) nhận được ứng với một số tiền ở hiện tại, với lãi suất và tiền đầu tư thêm vào mỗi kỳ không đổi.", "choices": [{"label": "A", "text": "PPMT"}, {"label": "B", "text": "FV"}, {"label": "C", "text": "PV"}, {"label": "D", "text": "PMT"}], "correct": 1}, {"num": 123, "topic": "💰  Hàm tài chính", "question": "Trong Microsoft excel 2010, các hàm nào sau đây dùng để tính khấu hao tài sản cố định:", "choices": [{"label": "A", "text": "SLN(…), DD(…), DDB(…)"}, {"label": "B", "text": "IPMT(…), PPMT(), SLN(…)"}, {"label": "C", "text": "SLN(…), PMT(…)"}, {"label": "D", "text": "DB(), DDB(), NPER(…)"}], "correct": 0}, {"num": 124, "topic": "💰  Hàm tài chính", "question": "Xác định mức khấu hao giảm kép cho các năm :", "choices": [{"label": "A", "text": "DDB "}, {"label": "B", "text": "DB"}, {"label": "C", "text": "SLN"}, {"label": "D", "text": "FV"}], "correct": 0}, {"num": 125, "topic": "💰  Hàm tài chính", "question": "Xác định số tiền phải trả định kỳ trong mỗi quý, bạn chọn:", "choices": [{"label": "A", "text": "PPMT"}, {"label": "B", "text": "FV"}, {"label": "C", "text": "IPMT"}, {"label": "D", "text": "PMT "}], "correct": 0}, {"num": 126, "topic": "💰  Hàm tài chính", "question": "thông số Type = 1 trong hàm PMT của Excel có ý nghĩa gì:", "choices": [{"label": "A", "text": "trả vào đầu tháng"}, {"label": "B", "text": "trả vào cuối tháng"}, {"label": "C", "text": "không trả đủ tiền"}, {"label": "D", "text": "lãi suất cho khoản vay"}], "correct": 0}, {"num": 127, "topic": "💰  Hàm tài chính", "question": "Trong Microsoft excel 2010, hàm nào sau đây dùng để tính khấu hao tài sản cố định theo phương pháp cân đối giảm kép:", "choices": [{"label": "A", "text": "DB(…)"}, {"label": "B", "text": "DDB(…)"}, {"label": "C", "text": "NPER(…)"}, {"label": "D", "text": "PMT(…)"}], "correct": 0}, {"num": 128, "topic": "💰  Hàm tài chính", "question": "Xác định mức khấu hao giảm dần cho các năm :", "choices": [{"label": "A", "text": "DB "}, {"label": "B", "text": "SLN"}, {"label": "C", "text": "FV"}], "correct": 0}, {"num": 129, "topic": "🗄️  Hàm CSDL", "question": "Trong hàm các hàm CSDL có nên có dòng hoặc cột trống không?", "choices": [{"label": "A", "text": "không"}, {"label": "B", "text": "có"}, {"label": "C", "text": "có thể có hoặc không"}, {"label": "D", "text": "tất cả đều sai"}], "correct": 0}, {"num": 130, "topic": "🗄️  Hàm CSDL", "question": "Điểm đặc biệt của hàm các hàm CSDL là gì:", "choices": [{"label": "A", "text": "Chúng có thể giải quyết được mọi yêu cầu tính toán"}, {"label": "B", "text": "chúng có thể tính tổng rất nhanh"}, {"label": "C", "text": "Chúng có thể kết hợp được các điều kiện"}, {"label": "D", "text": "chúng có chung một công thức "}], "correct": 3}, {"num": 131, "topic": "🗄️  Hàm CSDL", "question": "Trong các hàm sau hàm là hàm cơ sở dữ liệu:", "choices": [{"label": "A", "text": "DLEFT()"}, {"label": "B", "text": "DABS()"}, {"label": "C", "text": "DPOW()"}, {"label": "D", "text": "DGET()"}], "correct": 3}, {"num": 132, "topic": "🗄️  Hàm CSDL", "question": "Trong Microsoft excel 2010, cấu trúc hàm nào dưới đây là đúng.", "choices": [{"label": "A", "text": "= DAVERAGE (field, criteria, database)"}, {"label": "B", "text": "= DAVERAGE (field, database, criteria)"}, {"label": "C", "text": "= DAVERAGE (database, field, criteria)"}, {"label": "D", "text": "= DAVERAGE (criteria , field, database)"}], "correct": 2}, {"num": 133, "topic": "✅  Data Validation", "question": "Trong bảng tính Excel 2010, chức năng Data \\Data Validation\\ Settings \\ Text length dùng để làm gì?", "choices": [{"label": "A", "text": "Xuất kết quả tính toán chỉ là chuỗi"}, {"label": "B", "text": "Ràng buộc dữ liệu trên các ô bảng tính khi nhập vào chỉ cho phép nhập vào là chuỗi có chiều dài xác định"}, {"label": "C", "text": "Ràng buộc dữ liệu trên các ô bảng tính khi nhập vào chỉ cho phép nhập vào là chuỗi"}, {"label": "D", "text": "Tất cả đều đúng"}], "correct": 1}, {"num": 134, "topic": "📊  Phân tích dữ liệu", "question": "Quan sát 4 nhóm tuổi thọ (60,65,70,75) của 16 người ngẫu nhiên, để tính trung bình mẫu, Độ lệch chuẩn, phương sai mẫu, ta dùng lệnh:", "choices": [{"label": "A", "text": "Moving Average"}, {"label": "B", "text": "Correlation"}, {"label": "C", "text": "CORREL"}, {"label": "D", "text": "Descriptive Statisties"}], "correct": 3}, {"num": 135, "topic": "📊  Phân tích dữ liệu", "question": "Lệnh solver được dùng để giải bài toán gì:", "choices": [{"label": "A", "text": "Bài toán tính tổng"}, {"label": "B", "text": "Bài toán tối đa"}, {"label": "C", "text": "Bài toán quy hoạch động"}, {"label": "D", "text": "Bài toán tối ưu"}], "correct": 3}, {"num": 136, "topic": "🪟  View & Workbook", "question": "Trong Microsoft Excel 2010, để xem cùng một lúc 2 WorkSheet khác nhau của 1 WorkBook thì", "choices": [{"label": "A", "text": "Vào menu View tại nhóm Zoom ta chọn One Page"}, {"label": "B", "text": "Vào menu View tại nhóm Window ta chọn New Window sau đó chọn Arrange All để hiển thị 2 cửa sổ WorkSheet"}, {"label": "C", "text": "Vào menu View tại nhóm Window ta chọn Custom Views"}, {"label": "D", "text": "Vào menu View tại nhóm Window ta chọn Arrange All"}], "correct": 1}, {"num": 137, "topic": "🪟  View & Workbook", "question": "Trong Microsoft excel 2010, cột B trong trang tính đang được ẩn, để hiển thị cột B lên thì kích phải chuột vào vị trí cột B rồi chọn thao tác nào", "choices": [{"label": "A", "text": "Unhide"}, {"label": "B", "text": "Clear Contents"}, {"label": "C", "text": "Delete"}, {"label": "D", "text": "Hide"}], "correct": 0}, {"num": 138, "topic": "🪟  View & Workbook", "question": "microsoft Excel 2010, để xem cùng một lúc 2 WorkSheet khác nhau của 1 WorkBook thì", "choices": [{"label": "A", "text": "Vào menu View tại nhóm Window ta chọn New Window sau đó chọn Arrange All để hiển thị 2 cửa sổ WorkSheet"}, {"label": "B", "text": "Vào menu View tại nhóm Zoom ta chọn One Page"}, {"label": "C", "text": "Vào menu View tại nhóm Window ta chọn Arrange All"}, {"label": "D", "text": "Vào menu View tại nhóm Window ta chọn Custom Views"}], "correct": 2}, {"num": 139, "topic": "🪟  View & Workbook", "question": "Microsoft Excel 2010, để xem cùng một lúc 2 WorkSheet khác nhau của 1 WorkBook thì", "choices": [{"label": "A", "text": "Vào menu View tại nhóm Window ta chọn Arrange All"}, {"label": "B", "text": "Vào menu View tại nhóm Window ta chọn New Window sau đó chọn Arrange All để hiển thị 2 cửa sổ WorkSheet"}, {"label": "C", "text": "Vào menu View tại nhóm Zoom ta chọn One Page"}, {"label": "D", "text": "Vào menu View tại nhóm Window ta chọn Custom Views"}], "correct": 1}, {"num": 140, "topic": "🪟  View & Workbook", "question": "Microsoft Excel 2010, đểxem cùng một lúc 2 WorkSheet khác nhau của 1 WorkBook thì", "choices": [{"label": "A", "text": "Vào menu View tại nhóm Window ta chọn New Window sau đó chọn Arrange All để hiển thị 2 cửa sổ WorkSheet"}, {"label": "B", "text": "Vào menu View tại nhóm Window ta chọn Arrange All"}, {"label": "C", "text": "Vào menu View tại nhóm Window ta chọn Custom Views"}, {"label": "D", "text": "Vào menu View tại nhóm Zoom ta chọn One Page"}], "correct": 0}, {"num": 141, "topic": "🪟  View & Workbook", "question": "chuẩn (với cột 1, cột 2, cột 3 là tên các cột trong CSDL), phát biểu nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Trên dòng thứ nhất đặt X vào cột 1 và Y vào cột 2, trên dòng tiếp theo đặt Z vào cột 3 "}, {"label": "B", "text": "Trên cùng một dòng đặt X vào cột 1, Y vào cột 2 và Z vào cột 3"}, {"label": "C", "text": "Trên cùng một dòng, đặt “X AND Y” vào cột 1 và Z vào cột 2"}, {"label": "D", "text": "Trên dòng thứ nhất đặt X vào cột 1 và Y vào cột 2, và đặt Z trên dòng tiếp theo"}], "correct": 1}, {"num": 142, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft excel 2010, phát biểu nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Chỉ cho phép mở một Workbook được lấy từ một nguồn không tin cậy mà không cần cảnh báo rủi ro khi tắt chế độ Protected View trên"}, {"label": "B", "text": "nguồn của tài liêu tương ứng. "}, {"label": "C", "text": "Thiết lập Protected View có ý nghĩa cho phép người dùng chi được xem nội dung bản g tính mà không được sửa đổi thông qua mật"}, {"label": "D", "text": "khẩu bảo vệ.."}], "correct": 0}, {"num": 143, "topic": "📌  Các câu hỏi khác", "question": "Để tạo một mẫu cho vùng dữ liệu A1:G9, cụ thể: tô vùng màu đỏ, kẻ đường viền ngoài 2 nét, chữ màu vàng, ta dùng:", "choices": [{"label": "A", "text": "Conditional Formatting"}, {"label": "B", "text": "Format as Cells"}, {"label": "C", "text": "Format as Table "}, {"label": "D", "text": "Styles"}], "correct": 2}, {"num": 144, "topic": "📌  Các câu hỏi khác", "question": "Để xác định vị trí của giá trị nào đó với một mảng dữ liệu cho trước, bạn chọn:", "choices": [{"label": "A", "text": "Index "}, {"label": "B", "text": "Vlookup"}, {"label": "C", "text": "Match"}, {"label": "D", "text": "Hlookup"}], "correct": 2}, {"num": 145, "topic": "📌  Các câu hỏi khác", "question": "Để tổng hợp dữ liệu (đếm, tổng, trung bình,…) theo từng nhóm có trong một danh sách, ta dùng:", "choices": [{"label": "A", "text": "c. Subtotal "}, {"label": "B", "text": "b. count(…)"}, {"label": "C", "text": "a. Sum(…)"}, {"label": "D", "text": "d. Advanced Filter."}], "correct": 0}, {"num": 146, "topic": "📌  Các câu hỏi khác", "question": "Khi cần quét 2 cột dữ liệu trên cùng một bảng trong một bảng tính Excel ta thực hiện:", "choices": [{"label": "A", "text": "Nhấn Shift và giữ nguyên kết hợp nhấn chuột trái để kéo các vùng dữ liệu đó."}, {"label": "B", "text": "Nhấn Shift và thả ra giữa các lần chọn các cột dữ liệu khác nhau"}, {"label": "C", "text": "Nhấn Ctrl và giữ nguyên kết hợp nhấn chuột trái để kéo các vùng dữ liệu đó."}, {"label": "D", "text": "Nhấn Ctrl + Shift và nhấn chuột trái để thực hiện thao tác quét các cột cần chọn."}], "correct": 2}, {"num": 147, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel 2010, phát biểu nào sau đây đúng nhất:", "choices": [{"label": "A", "text": "Có thể chèn số trang một trong 2 phần Header hoặc Footer nhưng không thể trên cùng một trang in"}, {"label": "B", "text": "Không thể sử dụng chức năng chèn số trang trong phần Header"}, {"label": "C", "text": "Không thể sử dụng chức năng chèn số trang trong phần Footer "}, {"label": "D", "text": "Có thể chèn số trang trong cả phần Header và Footer của bảng tính"}], "correct": 3}, {"num": 148, "topic": "📌  Các câu hỏi khác", "question": "Để tổng hợp dữ liệu (đếm, tính tổng, trung bình,…) theo phân cấp từng nhóm thuộc tính có trong một danh sách cho trước, bạn chọn", "choices": [{"label": "A", "text": "Lệnh Subtotal "}, {"label": "B", "text": "Lệnh Sort"}, {"label": "C", "text": "Lệnh AdvancedFilter"}, {"label": "D", "text": "Lệnh Sum"}], "correct": 0}, {"num": 149, "topic": "📌  Các câu hỏi khác", "question": "Để quay trở lại thao tác vừa chỉnh sửa trong đang chọn ta dùng lệnh nào sau đây:", "choices": [{"label": "A", "text": "Nhấn Ctrl+z "}, {"label": "B", "text": "Nhấn Ctrl+y"}, {"label": "C", "text": "Nhấn Ctrl+c"}, {"label": "D", "text": "Nhấn Ctrl+x"}], "correct": 0}, {"num": 150, "topic": "📌  Các câu hỏi khác", "question": "đáo hạn (10 năm sau), người đó sẽ có được số tiền là bao nhiêu ?", "choices": [{"label": "A", "text": "PPMT"}, {"label": "B", "text": "PV"}, {"label": "C", "text": "PMT"}, {"label": "D", "text": "FV"}], "correct": 3}, {"num": 151, "topic": "📌  Các câu hỏi khác", "question": "Dùng lệnh thích hợp để thống kê số lượng nam, nữ trong toàn trường:", "choices": [{"label": "A", "text": "PivotChart"}, {"label": "B", "text": "Consolidate"}, {"label": "C", "text": "Countif"}, {"label": "D", "text": "Subtotal"}], "correct": 1}, {"num": 152, "topic": "📌  Các câu hỏi khác", "question": "Trong bảng tính Excel, cho biết công thức đúng:", "choices": [{"label": "A", "text": "HLOOKUP(A7,$I$12:$L$15,2,2,FALSE)"}, {"label": "B", "text": "HLOOKUP(A7,$I$12:$L$15,0,2,FALSE)"}, {"label": "C", "text": "HLOOKUP(A7,$I$12:$L$15,2,FALSE)"}, {"label": "D", "text": "HLOOKUP(A7,$I$12:$L$15,2&2,FALSE)"}], "correct": 2}, {"num": 154, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel 2010, chọn phát biểu đúng nhất", "choices": [{"label": "A", "text": "Có thể chèn số trang trong cả phần Header và Footer của bảng tính"}, {"label": "B", "text": "Không thể sử dụng chức năng chèn số trang trong phần Header"}, {"label": "C", "text": "Có thể chèn số trang một trong 2 phần Header hoặc Footer nhưng không thể trên cùng một trang in"}, {"label": "D", "text": "Không thể sử dụng chức năng chèn số trang trong phần Footer"}], "correct": 0}, {"num": 155, "topic": "📌  Các câu hỏi khác", "question": "cửa sổ của bảng tính trong khi vẫn cho phép mở file bảng tính. Lựa chọn nào sau đây là đúng nhất:", "choices": [{"label": "A", "text": "Thực hiện lệnh: Review (Changes (Protect Worksheet "}, {"label": "B", "text": "Thực hiện lệnh : File ( Info ( Protect Workbook ( Encrypt with password"}, {"label": "C", "text": "Không cho phép bảo vệ bảng tính theo yêu cầu đã cho"}, {"label": "D", "text": "Thực hiện lệnh: Review (Changes (Protect Workbook"}], "correct": 1}, {"num": 156, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel, chọn lựa nào sau đây thực hiện việc cắt nội dung hoặc công thức của một khối ô đang chọn và đặt vào Clipboard:", "choices": [{"label": "A", "text": "Nhấn Ctrl+Z"}, {"label": "B", "text": "Nhấn Ctrl+Y"}, {"label": "C", "text": "NhấnCtrl+X"}, {"label": "D", "text": "Nhấn Ctrl+C"}], "correct": 2}, {"num": 157, "topic": "📌  Các câu hỏi khác", "question": "Để tổng hợp dữ liệu ( đếm, tính tổng, trung bình …) từng nhóm trong danh sách chúng ta dùng công cụ nào:", "choices": [{"label": "A", "text": "Advance filter"}, {"label": "B", "text": "Subtotal "}, {"label": "C", "text": "Consolidate"}, {"label": "D", "text": "Solver"}], "correct": 1}, {"num": 158, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel, để đặt tên một vùng gồm nhiều ô, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Formulas – Chọn Name Manager – New – đặt tên vùng và chọn vùng cần đặt tên"}, {"label": "B", "text": "Formulas – Define Name – đặt tên vùng và chọn vùng cần đặt tên"}, {"label": "C", "text": "Cả 2 lựa chọn đều sai"}, {"label": "D", "text": "Cả 2 lựa chọn đều đúng"}], "correct": 3}, {"num": 159, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel, muốn tính toán lại toàn bộ các công thức trong 1 sheet, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Nhấn F9"}, {"label": "B", "text": "Formulas \\ nhóm Calculation \\Calculate Sheet"}, {"label": "C", "text": "Formulas \\ nhóm Calculation \\Calculate Now"}, {"label": "D", "text": "Nhấn Ctrl+F9"}], "correct": 1}, {"num": 160, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel, để đưa vào trang tính các dữ liệu từ Access, bạn sử dụng lựa chọn nào?", "choices": [{"label": "A", "text": "Vào Insert\\Object \\ chọn Microsoft Access"}, {"label": "B", "text": "Cả 3 lựa chọn trên đều sai"}, {"label": "C", "text": "Vào Data\\From Other Sources \\ chọn Access"}, {"label": "D", "text": "Vào Data\\Get External Data \\ From Acces"}], "correct": 2}, {"num": 161, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel hàm tính tổng có điều kiện là:", "choices": [{"label": "A", "text": "Dsum"}, {"label": "B", "text": "tất cả đều đúng"}, {"label": "C", "text": "Sumif"}, {"label": "D", "text": "Sum mảng"}], "correct": 1}, {"num": 162, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel dấu * và dấu ? đại diện cho điều gì:", "choices": [{"label": "A", "text": "C nhóm kí tự chưa biết và một kí tự chưa biết"}, {"label": "B", "text": "một kí tự đã biết và nhóm kí tự chưa biết"}, {"label": "C", "text": "nhóm kí tự chưa biết và 3 kí tự đã biết"}, {"label": "D", "text": "D tất cả các ý trên đều sai"}], "correct": 0}, {"num": 163, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel hàm DDB có mục đích gì:", "choices": [{"label": "A", "text": "Tính Khấu hao luỹ kế"}, {"label": "B", "text": "Tính thuế thu nhập"}, {"label": "C", "text": "Tính khấu hao đều"}, {"label": "D", "text": "Tính Khấu hao bằng phương pháp cân đối giảm kép"}], "correct": 3}, {"num": 164, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft excel 2010, các bước để đặt tên “ABC” cho vùng A1: B2 ta chọn vùng dữ liệu và thực hiện.", "choices": [{"label": "A", "text": "Home\\ define name \\ nhập tên ABC ."}, {"label": "B", "text": "Insert\\ define name \\ nhập tên ABC ."}, {"label": "C", "text": "Mailings\\ define name \\ nhập tên ABC ."}, {"label": "D", "text": "Trong phần name box nhập tên ABC và Enter."}], "correct": 3}, {"num": 165, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel 2010, hàm nào dưới đây được dùng để tính tồng có điều kiện.", "choices": [{"label": "A", "text": "COUNTIF"}, {"label": "B", "text": "COUNT"}, {"label": "C", "text": "SUMIF"}], "correct": 2}, {"num": 166, "topic": "📌  Các câu hỏi khác", "question": "Trong Excel, để tạo một liên kết từ ô A40 đến 1 trang web, bạn sử dụng lựa chọn nào trong hộp Link To?", "choices": [{"label": "A", "text": "Cả 3 lựa chọn trên đều sai"}, {"label": "B", "text": "Place in This Document"}, {"label": "C", "text": "Existing File or Web Page"}, {"label": "D", "text": "Email Address"}], "correct": 2}, {"num": 167, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel 2010, để quay trả lại kết quả từ thao tác vừa thực hiện trên ô đang chọn, lựa chọn nào sau đây là đúng:", "choices": [{"label": "A", "text": "Bấm tổ hợp phím Ctrl+Z "}, {"label": "B", "text": "Bấm tổ hợp phím Ctrl+X"}, {"label": "C", "text": "Bấm tổ hợp phím Ctrl+Y"}, {"label": "D", "text": "Bấm tổ hợp phím Ctrl+C"}], "correct": 0}, {"num": 168, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft excel 2010, hàm nào dưới đây được dùng để tính tồng có nhiều điều kiện.", "choices": [{"label": "A", "text": "SUMIF"}, {"label": "B", "text": "SUMS"}, {"label": "C", "text": "SUMIFS"}, {"label": "D", "text": "COUNTIFS"}], "correct": 0}, {"num": 169, "topic": "📌  Các câu hỏi khác", "question": "Trong Microsoft Excel 2010, để loại bỏ các dòng trùng lắp trong một danh sách?", "choices": [{"label": "A", "text": "Tìm đến dòng bị trùng, sau đó thực hiện lệnh xóa."}, {"label": "B", "text": "Dùng lệnh Delete Duplicates"}, {"label": "C", "text": "Dùng lệnh Remove Duplicates"}, {"label": "D", "text": "Dùng lệnh Filter lọc và xóa các dòng trùng"}], "correct": 2}, {"num": 170, "topic": "📌  Các câu hỏi khác", "question": "trong Microsoft excel2010, các bước để đặt tên “ABC” cho vùng A1: B2 ta chọn vùng dữ liệu và thực hiện.", "choices": [{"label": "A", "text": "Mailings\\ define name \\ nhập tên ABC ."}, {"label": "B", "text": "Trong phần name box nhập tên ABC và Enter."}, {"label": "C", "text": "Home\\ define name \\ nhập tên ABC ."}, {"label": "D", "text": "Insert\\ define name \\ nhập tên ABC ."}], "correct": 1}, {"num": 171, "topic": "📌  Các câu hỏi khác", "question": "Với Microsoft Excel 2010, lựa chọn câu trả lời đúng nhất:", "choices": [{"label": "A", "text": "Cho phép mở cùng lúc nhiều Workbooks, khi chưa cần sử dụng thì có thể ẩn workbook bằng lệnh Hide."}, {"label": "B", "text": "Có thể sắp xếp cửa sổ cửa các worksheet trong một workbook theo các dạng Tiled, Horizontal, Veritical,…. cho dễ nhìn."}, {"label": "C", "text": "Có thể mở cùng lúc nhiều Workbooks và chỉ cho phép sắp xếp các Window hiển thị các workbook trên màn hình nhưng không cho ẩn"}, {"label": "D", "text": "workbook đang mở."}], "correct": 2}, {"num": 172, "topic": "📌  Các câu hỏi khác", "question": "dung của các ô còn lại. Thực hiện nào sau đây là đúng nhất:", "choices": [{"label": "A", "text": "Chọn khối ô cần bảo vệ, thực hiện lệnh: Home ( Font ( Trong thẻ Protection chọn Locked"}, {"label": "B", "text": "Không thể bảo vệ chỉ một phần của trang bảng tính như yêu cầu"}, {"label": "C", "text": "Chọn khối ô cần bảo vệ, thực hiện lệnh Review ( Protect worksheet"}, {"label": "D", "text": "Chọn khối ô cần bảo vệ, thực hiện lệnh: Home ( Font ( Trong thẻ Protection chọn Locked, sau đó thực hiện lệnh Review ( Protect"}], "correct": 0}];
+
+// ===== STATE =====
+let selectedTopics = new Set(['__ALL__']);
+let selectedCount = 0; // 0 = all
+let currentQuestions = [];
+let answers = {}; // index -> chosen idx
+
+// ===== SETUP =====
+const TOPICS = [...new Set(ALL_QUESTIONS.map(q => q.topic))];
+const topicCounts = {};
+ALL_QUESTIONS.forEach(q => { topicCounts[q.topic] = (topicCounts[q.topic] || 0) + 1; });
+
+function initSetup() {
+  const grid = document.getElementById('topic-grid');
+  grid.innerHTML = '';
+
+  // "Tất cả" button
+  const allBtn = document.createElement('button');
+  allBtn.className = 'topic-btn selected';
+  allBtn.innerHTML = `<b>📚 Tất cả chủ đề</b><span class="cnt">${ALL_QUESTIONS.length} câu</span>`;
+  allBtn.dataset.topic = '__ALL__';
+  allBtn.style.gridColumn = '1 / -1';
+  allBtn.onclick = () => toggleTopic('__ALL__', allBtn);
+  grid.appendChild(allBtn);
+
+  TOPICS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn';
+    const short = t.replace(/^[^\w\s]+\s+/, '');
+    btn.innerHTML = `${t.slice(0,2)} <b>${short}</b><span class="cnt">${topicCounts[t]} câu</span>`;
+    btn.dataset.topic = t;
+    btn.onclick = () => toggleTopic(t, btn);
+    grid.appendChild(btn);
+  });
+  updateStartNote();
+}
+
+function toggleTopic(topic, btn) {
+  if (topic === '__ALL__') {
+    selectedTopics = new Set(['__ALL__']);
+    document.querySelectorAll('.topic-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.topic === '__ALL__');
+    });
+  } else {
+    selectedTopics.delete('__ALL__');
+    document.querySelector('[data-topic="__ALL__"]').classList.remove('selected');
+    if (selectedTopics.has(topic)) {
+      selectedTopics.delete(topic);
+      btn.classList.remove('selected');
+    } else {
+      selectedTopics.add(topic);
+      btn.classList.add('selected');
+    }
+    if (selectedTopics.size === 0) {
+      selectedTopics.add('__ALL__');
+      document.querySelector('[data-topic="__ALL__"]').classList.add('selected');
+    }
+  }
+  updateStartNote();
+}
+
+function selectCount(n) {
+  selectedCount = n;
+  document.querySelectorAll('.count-btn').forEach(b => {
+    b.classList.toggle('selected', 
+      (n === 0 && b.textContent === 'Tất cả') || 
+      (n > 0 && b.textContent == String(n))
+    );
+  });
+  updateStartNote();
+}
+
+function getFilteredPool() {
+  if (selectedTopics.has('__ALL__')) return ALL_QUESTIONS.slice();
+  return ALL_QUESTIONS.filter(q => selectedTopics.has(q.topic));
+}
+
+function updateStartNote() {
+  const pool = getFilteredPool();
+  const cnt = selectedCount === 0 ? pool.length : Math.min(selectedCount, pool.length);
+  document.getElementById('selected-count-info').textContent = cnt + ' câu';
+  const note = document.getElementById('count-note');
+  if (selectedCount > 0 && pool.length < selectedCount) {
+    note.textContent = `⚠️ Chủ đề đã chọn chỉ có ${pool.length} câu, sẽ dùng tất cả ${pool.length} câu.`;
+  } else {
+    note.textContent = '';
+  }
+}
+
+function startQuiz() {
+  let pool = getFilteredPool();
+  const shuffle = document.getElementById('opt-shuffle').checked;
+  if (shuffle) pool = pool.slice().sort(() => Math.random() - 0.5);
+  const cnt = selectedCount === 0 ? pool.length : Math.min(selectedCount, pool.length);
+  currentQuestions = pool.slice(0, cnt);
+  answers = {};
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+
+  const topicLabel = selectedTopics.has('__ALL__') ? 'Tất cả chủ đề' :
+    [...selectedTopics].map(t => t.slice(0,2) + t.replace(/^[^\w\s]+\s+/, '').slice(0,12)).join(', ');
+  document.getElementById('quiz-subtitle').textContent = `${cnt} câu · ${topicLabel}`;
+
+  renderQuiz();
+  updateStats();
+  window.scrollTo(0, 0);
+}
+
+function goSetup() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  updateStartNote();
+}
+
+// ===== QUIZ =====
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  currentQuestions.forEach((q, idx) => container.appendChild(buildCard(q, idx)));
+}
+
+function buildCard(q, idx) {
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.id = 'card-' + idx;
+  const answered = answers[idx] !== undefined;
+  const isCorrect = answered && answers[idx] === q.correct;
+  if (answered) card.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-meta">
+        <span class="q-num">Câu ${q.num}</span>
+        <span class="q-topic-tag" title="${escHtml(q.topic)}">${escHtml(q.topic.slice(0,2) + q.topic.replace(/^[^\w\s️]+\s+/, '').slice(0,16))}</span>
+      </div>
+      <div class="q-right">
+        <span class="q-text">${escHtml(q.question)}</span>
+        <span class="q-status" id="status-${idx}">${answered ? (isCorrect ? '✅' : '❌') : ''}</span>
+      </div>
+    </div>
+    <div class="choices" id="choices-${idx}">
+      ${q.choices.map((c, ci) => buildChoiceHtml(q, idx, c, ci)).join('')}
+    </div>
+    <div class="result-msg ${answered ? 'show' : ''} ${answered ? (isCorrect ? 'ok' : 'fail') : ''}" id="msg-${idx}">
+      ${answered ? (isCorrect ? '✅ Chính xác!' :
+        `❌ Sai rồi! Đáp án đúng: <b>${escHtml(q.choices[q.correct].label + '. ' + q.choices[q.correct].text)}</b>`) : ''}
+    </div>
+  `;
+  return card;
+}
+
+function buildChoiceHtml(q, idx, c, ci) {
+  const answered = answers[idx] !== undefined;
+  let cls = 'choice';
+  if (answered) {
+    cls += ' disabled';
+    if (ci === q.correct) cls += ' correct-ans';
+    else if (ci === answers[idx]) cls += ' wrong-ans';
+  }
+  const onclick = answered ? '' : `onclick="choose(${idx}, ${ci})"`;
+  return `<div class="${cls}" ${onclick} id="choice-${idx}-${ci}">
+    <span class="choice-label">${c.label}</span>
+    <span>${escHtml(c.text)}</span>
+  </div>`;
+}
+
+function choose(qIdx, choiceIdx) {
+  if (answers[qIdx] !== undefined) return;
+  answers[qIdx] = choiceIdx;
+  const q = currentQuestions[qIdx];
+  const isCorrect = choiceIdx === q.correct;
+
+  document.getElementById('card-' + qIdx).classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const choicesEl = document.getElementById('choices-' + qIdx);
+  choicesEl.querySelectorAll('.choice').forEach((el, ci) => {
+    el.classList.add('disabled');
+    el.removeAttribute('onclick');
+    if (ci === q.correct) { el.classList.add('correct-ans'); el.querySelector('.choice-label').style.cssText='background:#43a047;color:white'; }
+    else if (ci === choiceIdx && !isCorrect) { el.classList.add('wrong-ans'); el.querySelector('.choice-label').style.cssText='background:#e53935;color:white'; }
+  });
+
+  const msgEl = document.getElementById('msg-' + qIdx);
+  msgEl.className = 'result-msg show ' + (isCorrect ? 'ok' : 'fail');
+  msgEl.innerHTML = isCorrect ? '✅ Chính xác!' :
+    `❌ Sai rồi! Đáp án đúng: <b>${escHtml(q.choices[q.correct].label + '. ' + q.choices[q.correct].text)}</b>`;
+
+  document.getElementById('status-' + qIdx).textContent = isCorrect ? '✅' : '❌';
+  updateStats();
+}
+
+function updateStats() {
+  let cntCorrect = 0, cntWrong = 0;
+  for (let i = 0; i < currentQuestions.length; i++) {
+    if (answers[i] !== undefined) {
+      if (answers[i] === currentQuestions[i].correct) cntCorrect++;
+      else cntWrong++;
+    }
+  }
+  const remain = currentQuestions.length - Object.keys(answers).length;
+  document.getElementById('cnt-correct').textContent = cntCorrect;
+  document.getElementById('cnt-wrong').textContent = cntWrong;
+  document.getElementById('cnt-remain').textContent = remain;
+  document.getElementById('nav-remain').textContent = remain;
+  const pct = currentQuestions.length > 0 ? (Object.keys(answers).length / currentQuestions.length * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function jumpNext() {
+  for (let i = 0; i < currentQuestions.length; i++) {
+    if (answers[i] === undefined) {
+      document.getElementById('card-' + i).scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+  }
+  alert('Bạn đã trả lời tất cả các câu! Nhấn "Xem kết quả" để xem điểm.');
+}
+
+// ===== RESULT =====
+function goResult() {
+  const total = currentQuestions.length;
+  let correct = 0, wrongList = [];
+  for (let i = 0; i < total; i++) {
+    if (answers[i] === currentQuestions[i].correct) correct++;
+    else wrongList.push({ q: currentQuestions[i], chosen: answers[i] });
+  }
+  const skip = total - Object.keys(answers).length;
+  const wrong = wrongList.length - skip;
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  const score10 = (correct / total * 10).toFixed(1);
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  window.scrollTo(0,0);
+
+  document.getElementById('res-score').textContent = correct + '/' + total;
+  document.getElementById('res-pct').textContent = pct + '% · Điểm ước tính: ' + score10 + '/10';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong-cnt').textContent = wrong;
+  document.getElementById('res-skip').textContent = skip;
+  setTimeout(() => { document.getElementById('res-fill').style.width = pct + '%'; }, 100);
+  document.getElementById('res-verdict').textContent = pct >= 80 ? '🏆 Xuất sắc! Nắm vững kiến thức.' :
+    pct >= 60 ? '✅ Đạt yêu cầu! Tiếp tục ôn thêm.' : '⚠️ Cần ôn thêm để đạt 6 điểm.';
+
+  const btnRetry = document.getElementById('btn-retry-wrong');
+  btnRetry.style.display = wrongList.length > 0 ? '' : 'none';
+
+  const wrongSection = document.getElementById('wrong-section');
+  const wrongListEl = document.getElementById('wrong-list');
+  wrongListEl.innerHTML = '';
+  if (wrongList.length > 0) {
+    wrongSection.style.display = 'block';
+    wrongList.forEach(({ q, chosen }) => {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      const chosenText = chosen !== undefined ? `${q.choices[chosen].label}. ${q.choices[chosen].text}` : '(Chưa làm)';
+      const correctText = `${q.choices[q.correct].label}. ${q.choices[q.correct].text}`;
+      div.innerHTML = `
+        <div class="wrong-item-q"><span class="wi-num">Câu ${q.num}.</span>${escHtml(q.question)}</div>
+        <div class="wrong-item-topic">${escHtml(q.topic)}</div>
+        <div class="wrong-answers">
+          <div class="wrong-ans-row">
+            <span class="lbl2 your">${chosen !== undefined ? q.choices[chosen].label : '?'}</span>
+            <span class="prefix your">Bạn chọn:</span>
+            <span>${escHtml(chosenText)}</span>
+          </div>
+          <div class="wrong-ans-row">
+            <span class="lbl2 correct">${q.choices[q.correct].label}</span>
+            <span class="prefix correct">Đáp án đúng:</span>
+            <span><b>${escHtml(correctText)}</b></span>
+          </div>
+        </div>`;
+      wrongListEl.appendChild(div);
+    });
+  } else {
+    wrongSection.style.display = 'none';
+  }
+}
+
+function retryWrong() {
+  const wrongQs = [];
+  for (let i = 0; i < currentQuestions.length; i++) {
+    if (answers[i] !== currentQuestions[i].correct) wrongQs.push(currentQuestions[i]);
+  }
+  currentQuestions = wrongQs.sort(() => Math.random() - 0.5);
+  answers = {};
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-subtitle').textContent = `${currentQuestions.length} câu sai (ôn lại)`;
+  renderQuiz();
+  updateStats();
+  window.scrollTo(0,0);
+}
+
+function retryAll() {
+  answers = {};
+  currentQuestions = currentQuestions.slice().sort(() => Math.random() - 0.5);
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuiz();
+  updateStats();
+  window.scrollTo(0,0);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init
+initSetup();
+</script>
+</body>
+</html>
